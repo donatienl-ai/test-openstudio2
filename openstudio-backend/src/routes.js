@@ -146,6 +146,8 @@ router.get('/me', wrap(async (req, res) => {
       firstSeenAt: client.first_seen_at || null, broadcastDate: client.broadcast_date || null,
       // null : pas encore répondu → l'espace client pose la question (fenêtre à la première connexion)
       marketing: client.marketing_optin === undefined ? null : client.marketing_optin,
+      // Fenêtre déjà montrée (première connexion) : elle ne revient plus, même sans réponse
+      marketingAsked: Boolean(client.marketing_asked_at) || client.marketing_optin === true || client.marketing_optin === false,
       // Code d'accès (lecture seule) : affiché dans « Mon accès » pour le retrouver au besoin
       accessCode: require('./admin/client-access').readableCode(client),
       billing: client.billing || null,
@@ -214,6 +216,14 @@ router.get('/me/videos/:videoId/stream', wrap(async (req, res) => {
   if (!v) return res.status(404).json({ error: 'Vidéo introuvable' });
   const ext = path.extname(v.source_key) || '.mp4';
   res.json({ url: await storage.presignDownload(v.source_key, `${v.title}${ext}`, 'inline', 3600) });
+}));
+
+/** La fenêtre des offres vient d'être montrée au client : elle ne lui sera plus proposée. */
+router.post('/me/marketing/seen', wrap(async (req, res) => {
+  const client = await requireClient(req, res);
+  if (!client) return;
+  await db.query('UPDATE clients SET marketing_asked_at = COALESCE(marketing_asked_at, now()) WHERE id = $1', [client.id]);
+  res.json({ ok: true });
 }));
 
 /** Le client accepte ou refuse d'être contacté pour des campagnes marketing (modifiable ensuite). */
