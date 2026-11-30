@@ -322,7 +322,7 @@ function confirmationEmail(client, p, balance, expiresAt) {
   const until = expiresAt ? new Date(expiresAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : '';
   const site = config.clientSiteUrl || '';
   const text = [
-    client.name ? `Bonjour ${client.name},` : 'Bonjour,',
+    require('../emails/firstName').salutation(client.name, client.company),
     '',
     `Votre paiement de ${euros(p.amount_ttc_cents)} € TTC est confirmé : ${fmt(p.credits)} crédits ont été ajoutés à votre espace OpenStudio (${p.pack_label}).`,
     '',

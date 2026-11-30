@@ -12,16 +12,13 @@ const longDate = (d) => {
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 const shortDate = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
-/** « Claire Dumas » → « Claire » ; vide si le nom ressemble à une entreprise. */
-function firstName(name) {
-  const n = String(name || '').trim();
-  if (!n || /\b(sas|sarl|sa|group|groupe|industrie|société)\b/i.test(n)) return '';
-  return n.split(/\s+/)[0];
-}
+/** « Claire Dumas » → « Claire » ; vide si on n'est pas sûr (voir ./firstName.js). */
+const { firstName } = require('./firstName');
 
 /**
  * @param {object} v
  * @param {string} v.name        nom du contact (« Claire Dumas »)
+ * @param {string} [v.company] raison sociale (pour ne pas prendre un nom d'entreprise pour un prénom)
  * @param {string} v.code        code d'accès OM-XXXX-XX
  * @param {string} v.link        lien de connexion (code prérempli)
  * @param {boolean} v.today      diffusion aujourd'hui
@@ -34,7 +31,7 @@ function firstName(name) {
  * @param {boolean} [v.dark]   talon crédits bleu nuit dégradé (variante « test A »)
  */
 function accessDayEmail(v) {
-  const first = firstName(v.name);
+  const first = firstName(v.name, v.company);
   const hello = first ? `Bonjour ${esc(first)}` : 'Bonjour';
   const where = v.programme && v.media && v.programme !== v.media ? `dans <b style="font-weight:600;color:${C.navy}">${esc(v.programme)}</b> sur ${esc(v.media)}`
     : v.media || v.programme ? `sur <b style="font-weight:600;color:${C.navy}">${esc(v.media || v.programme)}</b>` : 'à l’antenne';
