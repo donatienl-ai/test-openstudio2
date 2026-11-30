@@ -418,7 +418,7 @@ async function finalizeSubtitles(order, tmp) {
     outlineColour: conf.style.outlineColour,
     primaryColour: conf.style.primaryColour,
   });
-  const brand = mapping.logos.onSubtitledVideo || bumpersOn('subtitles')
+  const brand = (mapping.logos.overlay && mapping.logos.onSubtitledVideo) || bumpersOn('subtitles')
     ? await prepareBranding(order, tmp, { requireClientLogo: true }) : { logos: [], opening: {} };
   const output = path.join(tmp, 'final.mp4');
   const subtitles = { srtPath, forceStyle };

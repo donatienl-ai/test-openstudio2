@@ -296,15 +296,14 @@
         '<span class="small muted">PNG ' + esc(size) + ' px, fond transparent.</span></div>';
     }
     var o = L.opening || {};
-    var none = !o.vertical && !o.horizontal && !L.company.url;
-    var partial = !none && (!o.vertical || !o.horizontal);
+    var none = !o.vertical && !L.company.url;
+    var partial = !none && !o.vertical;
     return '<div class="card"><div class="card-head"><h2>Habillage des vidéos</h2></div>' +
-      (none ? '<div class="warn mb">Il manque l’écran d’ouverture : le client ne pourra pas lancer de vidéos tant qu’il manque.</div>'
-        : partial ? '<p class="small mb">' + (o.vertical || o.horizontal ? 'Un seul format déposé : il est repris, sans déformation, pour l’autre format.' : 'Pas encore de visuel : le logo de l’entreprise est centré sur l’ouverture.') + '</p>' : '') +
-      '<p class="small muted mb">Chaque vidéo (capsules, teaser, interview sous-titrée) s’ouvre sur l’écran du client et se termine sur l’écran OpenMedias. Aucun logo n’est incrusté pendant la vidéo.</p>' +
+      (none ? '<div class="warn mb">Il manque l’écran d’ouverture : le client ne pourra pas lancer de capsules ni de teaser tant qu’il manque.</div>'
+        : partial ? '<p class="small mb">' + 'Pas encore de visuel : le logo de l’entreprise est centré sur l’ouverture.' + '</p>' : '') +
+      '<p class="small muted mb">Les capsules et le teaser s’ouvrent sur l’écran du client et se terminent sur l’écran OpenMedias. Aucun logo n’est incrusté pendant la vidéo, et l’interview sous-titrée n’est pas habillée.</p>' +
       '<div class="hab-grid">' +
-      slot('opening_v', 'Ouverture · vertical', 'Capsules et teaser (9:16)', '1080 × 1920', o.vertical, 'v') +
-      slot('opening_h', 'Ouverture · horizontal', 'Interview sous-titrée (16:9)', '1920 × 1080', o.horizontal, 'h') +
+      slot('opening_v', 'Ouverture', 'Capsules et teaser (vidéo verticale)', '1080 × 1920', o.vertical, 'v') +
       '<div class="hab-col"><h3>Fin · commune à tous</h3><span class="small muted">Bleu nuit OpenMedias et logo blanc</span>' +
         '<div class="hab-frame v end">' + (busy === 'openmedias' ? '<span class="hab-msg">Envoi…</span>' : '<img class="om" src="' + esc(L.openmedias.url || 'om-default.png') + '" alt="Logo OpenMedias">') + '</div>' +
         '<div class="btns left"><label class="btn small secondary file-btn">Remplacer le logo<input type="file" accept="image/png,image/webp" data-logo="openmedias"' + dis + '></label>' +

@@ -2505,7 +2505,7 @@ function flowSubmit() { if (bkNoSession()) { toast('Ouvrez le lien d’accès en
 // Sous-titres : bloc de validation (remplace le bouton d'enregistrement local quand le back-end est actif).
 function bkSubsCta(cs) {
   const noSession = bkNoSession();
-  return `<div class="row between"><div><b>Commander la vidéo sous-titrée</b><p class="small muted" style="margin-top:2px">${cs.length ? `Vos sous-titres en ${LANGS[SUB.lang].toLowerCase()} sont incrustés par nos serveurs` : 'Sans fichier de transcription, la vidéo est transcrite automatiquement, puis sous-titrée'}, avec votre écran d'ouverture et l'écran de fin OpenMedias. Vous recevez la vidéo et les fichiers .srt et .vtt dans « Mes commandes ».</p></div>
+  return `<div class="row between"><div><b>Commander la vidéo sous-titrée</b><p class="small muted" style="margin-top:2px">${cs.length ? `Vos sous-titres en ${LANGS[SUB.lang].toLowerCase()} sont incrustés par nos serveurs` : 'Sans fichier de transcription, la vidéo est transcrite automatiquement, puis sous-titrée'}, au format d'origine. Vous recevez la vidéo et les fichiers .srt et .vtt dans « Mes commandes ».</p></div>
     <button class="btn btn-primary" data-a="bk-subs" ${SUB.file && !BK.submitting && !noSession ? '' : 'disabled'}>${(SUB.lang === 'fr' ? canStFr(SUB.name) : unlocked('st-lang')) ? I('check') : I('lock')}${BK.submitting ? 'Envoi en cours…' : 'Valider ma commande'}</button></div>
     ${noSession ? `<p class="small" style="color:var(--warn)">Pour commander, ouvrez le lien d'accès à votre espace envoyé par l'équipe OpenMedias : il relie la commande à l'habillage de votre entreprise.</p>` : ''}
     <p class="small muted" id="bk-prog" aria-live="polite">${esc(BK.prog)}</p>`;
@@ -3488,7 +3488,7 @@ function osLivraison(c, id) {
     <div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:10px">
       <span class="os-dot ${o.status === 'ready' ? 'ok' : 'prep'}" style="align-self:flex-start;font-weight:600;background:#fff;border:1px solid var(--os-line);border-radius:50px;padding:7px 12px"><i aria-hidden="true"></i>${o.status === 'ready' ? (n > 1 ? 'Prêtes' : 'Prête') : esc(o.statusLabel || 'En préparation')}</span>
       <h1 class="t">${o.status === 'ready' ? what : 'Votre commande est en préparation'}</h1>
-      <span class="mut">Tirées de ${esc((o.options && o.options.videoTitle) || 'votre émission')} · avec l'écran d'ouverture de ${esc(c.name)}</span></div>
+      <span class="mut">Tirées de ${esc((o.options && o.options.videoTitle) || 'votre émission')} ${kd === 'subtitles' ? '' : ` · avec l'écran d'ouverture de ${esc(c.name)}`}</span></div>
       ${n > 1 ? `<a class="os-cta" href="${esc(OpenStudio.zipUrl(id))}">Tout télécharger (.zip)</a>` : ''}</div>
     <div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
       <div style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px">${o.status !== 'ready' ? bkOrderCard(o) : !f || f === 'loading' ? `<div class="os-empty">Chargement de vos fichiers…</div>` : f.err ? `<div class="os-empty">Fichiers inaccessibles : ${esc(f.err)} <button class="os-link" data-a="bk-files" data-arg="${id}">Réessayer</button></div>`

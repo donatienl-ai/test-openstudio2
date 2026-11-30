@@ -178,7 +178,7 @@ module.exports = {
   // couleurs d'origine), puis fondu final vers le logo OpenMedias blanc sur le bleu nuit OpenMedias.
   bumpers: {
     enabled: true,
-    kinds: ['capsules', 'teaser', 'subtitles'],
+    kinds: ['capsules', 'teaser'], // pas d'habillage sur l'interview sous-titrée
     introSec: 2,
     outroSec: 2,
     fadeSec: 0.5,

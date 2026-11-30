@@ -335,7 +335,8 @@ router.post('/orders/:id/validate', wrap(async (req, res) => {
     }
     normalized = normalizeOptions(order.type, order.options, mapping, context);
 
-    const needsLogo = order.type === 'capsules' || (order.type === 'subtitles' && mapping.logos.onSubtitledVideo);
+    // Interview sous-titrée : ni écran d'ouverture ni logo, sauf si les logos en coin sont réactivés
+    const needsLogo = order.type === 'capsules' || (order.type === 'subtitles' && mapping.logos.overlay && mapping.logos.onSubtitledVideo);
     if (needsLogo) {
       const client = order.client_id ? await clients.get(order.client_id) : null;
       if (!normalized.clientLogoKey && !client?.logo_key && !client?.opening_v_key && !client?.opening_h_key) {
