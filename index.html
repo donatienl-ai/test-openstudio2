@@ -2369,15 +2369,15 @@ function bkSoonBanner() {
 function bkSoon(big) {
   return `<div style="width:100%;aspect-ratio:16/9;border-radius:${big ? 14 : 10}px;background:#F2F3F8;border:1px dashed #C9CDE0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;color:#1C1C62"><b style="font-size:16px">Votre vidéo sera bientôt disponible</b><span style="font-size:13px;opacity:.75">Elle apparaîtra ici dès que l'équipe OpenMedias l'aura déposée.</span></div>`;
 }
-// Première connexion : le client accepte ou refuse les campagnes marketing (question posée une fois par visite
-// tant qu'il n'a pas répondu ; sa réponse est enregistrée sur sa fiche, dans le back-office).
+// Première connexion : le client accepte ou refuse les offres. Fermer la fenêtre (croix) n'est pas une réponse :
+// elle revient à chaque changement de page tant qu'il n'a pas cliqué sur Oui ou Non (réponse enregistrée sur sa fiche).
 function bkAskMarketing() {
   if (!BK.client || BK.client.marketing !== null || BK.mkAsked || S.modal || S.view !== 'client') return;
   BK.mkAsked = true; S.modal = { type: 'os-marketing' }; S.keepScroll = true; render();
 }
 async function bkAnswerMarketing(optin) {
   BK.mkSaving = true; render();
-  try { await OpenStudio.setMarketing(optin); BK.client.marketing = optin; S.modal = null; toast(optin ? 'Merci ! Vous recevrez nos actualités.' : 'C’est noté : vous ne recevrez pas nos campagnes.'); }
+  try { await OpenStudio.setMarketing(optin); BK.client.marketing = optin; S.modal = null; toast(optin ? 'C’est noté : vous serez informé de nos offres.' : 'C’est noté.'); }
   catch (e) { toast(e.message || 'Réponse non enregistrée, réessayez.'); }
   BK.mkSaving = false; S.keepScroll = true; render();
 }
@@ -2811,6 +2811,8 @@ function go(view, page, arg, fromHist) {
   S.view = view; if (page) S.page = page; S.arg = arg ?? null;
   if (!fromHist) { try { history.pushState({ view: S.view, page: S.page, arg: S.arg, vsub: !!S.vsub, cid: S.clientId, adm: S.asAdmin, apage: S.admin.page, aarg: S.admin.arg }, ''); } catch (e) {} }
   render(); window.scrollTo(0, 0);
+  // Fenêtre des offres fermée sans réponse : reproposée à chaque changement de page
+  if (view === 'client' && BK.client && BK.client.marketing === null && !S.modal) { BK.mkAsked = false; setTimeout(bkAskMarketing, 0); }
 }
 window.addEventListener('popstate', e => { const st = e.state; if (!st) return; S.modal = null; S.vsub = st.vsub; if (st.cid) S.clientId = st.cid; S.asAdmin = st.adm; if (st.apage) { S.admin.page = st.apage; S.admin.arg = st.aarg; } go(st.view, st.page, st.arg, true); });
 
@@ -5821,9 +5823,9 @@ function modalHtml() {
     h = crModalHtml(m);
     foot = crModalFoot(m);
   } else if (m.type === 'os-marketing') {
-    title = 'Restons en contact';
-    h = `<p>OpenMedias peut vous envoyer de temps en temps ses actualités et ses offres : nouvelles émissions, formats vidéo, événements.</p><p class="small muted" style="margin-top:10px">Vous pourrez changer d'avis à tout moment en nous écrivant. Votre réponse ne change rien à votre espace ni à vos vidéos.</p>`;
-    foot = `<button class="btn btn-ghost" data-a="os-mk-no" ${BK.mkSaving ? 'disabled' : ''}>Non merci</button><button class="btn btn-primary" data-a="os-mk-yes" ${BK.mkSaving ? 'disabled' : ''}>Oui, j'accepte</button>`;
+    title = 'Profitez des offres réservées aux clients';
+    h = `<p>Soyez parmi les premiers informés de nos offres et de nos nouveautés : nouveaux formats vidéo, prochaines émissions, avantages réservés aux clients OpenStudio.</p><p class="small muted" style="margin-top:10px">Désabonnement en un clic, à tout moment. Votre réponse ne change rien à votre espace ni à vos vidéos.</p>`;
+    foot = `<button class="btn btn-ghost" data-a="os-mk-no" ${BK.mkSaving ? 'disabled' : ''}>Non merci</button><button class="btn btn-primary" data-a="os-mk-yes" ${BK.mkSaving ? 'disabled' : ''}>Oui, j'en profite</button>`;
   } else if (m.type === 'opus-more') { /* OpusClip */
     title = "Proposer d'autres extraits";
     h = `<p>Vous avez vu toutes les propositions de cette analyse. Vous pouvez les revoir, ou lancer une nouvelle analyse de la vidéo : elle prend plusieurs minutes.</p>`;
