@@ -2,7 +2,7 @@
 
 L'espace client doit s'afficher correctement sur **tous les écrans**, du petit téléphone (320 px) au grand écran (1920 px et plus), au doigt comme à la souris. Ces règles sont non négociables : toute nouvelle page ou tout nouveau composant doit les respecter.
 
-## Les 7 règles
+## Les 8 règles
 
 | # | Règle | Seuil |
 |---|-------|-------|
@@ -13,6 +13,7 @@ L'espace client doit s'afficher correctement sur **tous les écrans**, du petit 
 | R5 | Tout texte est lisible | **12 px minimum** |
 | R6 | Chaque bouton visible est réellement cliquable | rien ne le recouvre (pastille flottante, barre collante, fenêtre) |
 | R7 | Cibles cliquables assez grandes | **24 px** minimum partout ; **44 px** sur écran tactile ou largeur de téléphone (≤ 760 px) |
+| R8 | Un en-tête ne passe jamais sur deux lignes | dès que la navigation ne tient plus sur une ligne, elle devient un menu burger (détection automatique `navFit()`, quelle que soit la largeur : nom d'entreprise long, zoom…) |
 
 ## Où elles vivent dans le code
 
@@ -32,7 +33,7 @@ Bloc `RÈGLES D'AFFICHAGE — garde-fous responsive` à la **fin** de la feuille
 
 ## Contrôle automatique
 
-`tools/audit-affichage/` ouvre l'espace client dans Chrome avec un faux back-end (données volontairement difficiles : nom d'entreprise très long, titres sans espace, formats 9:16 / 16:9 / 1:1, commandes prêtes, en cours, en erreur), parcourt **25 écrans** (accueil, menu mobile, parcours de création étapes 1 à 4, livraison, Mes émissions, Mes vidéos, Commandes, Factures, Performances, Mon accès, Nos offres, fenêtres Recharge / Monteur / Publier / Modifier) sur **10 largeurs** (320, 360, 390, 414, 751, 768, 1024, 1280, 1440, 1920 px) et vérifie R1 à R7.
+`tools/audit-affichage/` ouvre l'espace client dans Chrome avec un faux back-end (données volontairement difficiles : nom d'entreprise très long, titres sans espace, formats 9:16 / 16:9 / 1:1, commandes prêtes, en cours, en erreur), parcourt **25 écrans** (accueil, menu mobile, parcours de création étapes 1 à 4, livraison, Mes émissions, Mes vidéos, Commandes, Factures, Performances, Mon accès, Nos offres, fenêtres Recharge / Monteur / Publier / Modifier) sur **10 largeurs** (320, 360, 390, 414, 751, 768, 1024, 1280, 1440, 1920 px) et vérifie R1 à R8.
 
 ```sh
 pip install playwright && playwright install chromium   # une fois

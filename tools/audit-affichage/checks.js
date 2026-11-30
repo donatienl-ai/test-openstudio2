@@ -7,6 +7,7 @@
 //  R5 texte lisible : 12 px minimum
 //  R6 chaque CTA visible est réellement cliquable (rien ne le recouvre)
 //  R7 cibles tactiles : 24 px minimum partout (WCAG 2.5.8), 44 px sur écran tactile pour les boutons
+//  R8 un en-tête de navigation ne passe jamais sur deux lignes (sinon : menu burger)
 (opts) => {
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
   const issues = [];
@@ -135,7 +136,7 @@
     if (!hasText) continue;
     const over = el.scrollWidth - el.clientWidth;
     if (over > 2 && el.clientWidth > 0) {
-      if (s.textOverflow === 'ellipsis' && el.getAttribute('title')) continue; // coupure volontaire avec texte complet au survol
+      if (s.textOverflow === 'ellipsis' && el.closest('[title]')) continue; // coupure volontaire avec texte complet au survol
       if ((s.overflowX === 'auto' || s.overflowX === 'scroll')) continue;
       add('R4 texte coupé', el, `${over}px de texte ${s.overflowX === 'visible' ? 'sortent du cadre' : 'masqués'}${s.textOverflow === 'ellipsis' ? ' (points de suspension sans infobulle)' : ''}`);
     }
@@ -147,6 +148,15 @@
     if (!hasText) continue;
     const fs = parseFloat(cs(el).fontSize);
     if (fs < 12) add('R5 texte trop petit', el, `${fs}px`);
+  }
+
+  // R8 en-tête sur une seule ligne
+  for (const h of document.querySelectorAll('.os-bandnav,.os-top>div,.mb')) {
+    if (!visible(h)) continue;
+    const rs = [...h.querySelectorAll(':scope > *, :scope nav > *, :scope .l > *, :scope > div > *')].map(x => x.getBoundingClientRect()).filter(r => r.width && r.height);
+    if (rs.length < 2) continue;
+    const minB = Math.min(...rs.map(r => r.bottom));
+    if (rs.some(r => r.top >= minB - 1)) add('R8 en-tête sur deux lignes', h, 'la navigation passe à la ligne : elle devrait basculer en menu burger');
   }
 
   // R6 / R7 contrôles
