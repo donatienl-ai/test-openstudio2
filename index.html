@@ -1569,6 +1569,8 @@ body{overflow-wrap:break-word}
 body.mb-lock .bk-pill,#root:has(.overlay) .bk-pill{display:none}
 /* Fenêtres : jamais plus hautes que l'écran, leurs boutons passent à la ligne au lieu de déborder */
 .modal{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto}
+/* Fenêtre des offres : un rectangle centré, pas une bannière */
+.modal.os-mk{width:100%;max-width:min(480px,calc(100vw - 32px))}
 .modal-f{flex-wrap:wrap}
 .modal-f .os-cta,.soc-foot2 .os-cta{white-space:normal;text-align:center;line-height:1.25;height:auto;min-height:48px}
 
@@ -5885,7 +5887,7 @@ function modalHtml() {
     <div class="panel-flat" style="margin-top:16px;background:var(--surface-2)"><span class="small muted">Code d'accès</span><div class="code-pill num" style="font-size:24px;display:inline-block;margin-top:6px;background:var(--surface)">${c.code}</div><p class="small muted" style="margin-top:10px">Lien de connexion : openmedias.fr/studio</p></div>`;
     foot = `<button class="btn btn-quiet" data-a="copy" data-arg="${c.code}">${I('copy')}Copier le code</button><button class="btn btn-ghost" data-a="av-open" data-arg="${c.id}">${I('plus')}Ajouter des contenus</button><button class="btn btn-ghost" data-a="a-mail" data-arg="${c.id}">${I('mail')}Envoyer l'email d'accès</button><button class="btn btn-primary" data-a="close-open" data-arg="${c.id}">Ouvrir la fiche client</button>`;
   }
-  return `<div class="overlay${m.type === 'soc-pub' ? ' soc-ov' : ''}" data-a="overlay"><div class="modal${m.type === 'soc-pub' ? ' soc-dw' : ''}" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal-h"><h3 id="mt">${title}</h3><button class="btn btn-quiet btn-sm" data-a="close" aria-label="Fermer">${I('x')}</button></div><div class="modal-b">${h}</div><div class="modal-f">${foot}</div></div></div>`;
+  return `<div class="overlay${m.type === 'soc-pub' ? ' soc-ov' : ''}" data-a="overlay"><div class="modal${m.type === 'soc-pub' ? ' soc-dw' : m.type === 'os-marketing' ? ' os-mk' : ''}" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal-h"><h3 id="mt">${title}</h3><button class="btn btn-quiet btn-sm" data-a="close" aria-label="Fermer">${I('x')}</button></div><div class="modal-b">${h}</div><div class="modal-f">${foot}</div></div></div>`;
 }
 
 /* ================= Après rendu ================= */
@@ -6101,7 +6103,8 @@ const A = {
   'request-ext-blocked': () => toast('Votre demande a été transmise à votre chargé de projet'),
   'onb-next': () => { S.onb++; render(); },
   'close': () => { S.modal = null; S.keepScroll = true; render(); },
-  'overlay': (a, el, e) => { if (e.target === el) A.close(); },
+  // Fenêtre des offres : un clic à côté ne la ferme pas (seuls ses boutons et sa croix agissent)
+  'overlay': (a, el, e) => { if (e.target === el && !(S.modal && S.modal.type === 'os-marketing')) A.close(); },
   'back-admin': () => { S.asAdmin = false; S.clientId = null; S.preview = null; go('admin'); },
   // Admin
   'admin-enter': () => { S.admin.page = 'clients'; go('admin'); },
