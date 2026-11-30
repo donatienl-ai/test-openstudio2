@@ -2338,12 +2338,11 @@ function bkSoonBanner() {
 function bkSoon(big) {
   return `<div style="width:100%;aspect-ratio:16/9;border-radius:${big ? 14 : 10}px;background:#F2F3F8;border:1px dashed #C9CDE0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;color:#1C1C62"><b style="font-size:16px">Votre vidéo sera bientôt disponible</b><span style="font-size:13px;opacity:.75">Elle apparaîtra ici dès que l'équipe OpenMedias l'aura déposée.</span></div>`;
 }
-// Première connexion seulement : le client accepte ou refuse les offres. La fenêtre n'est montrée qu'une fois,
-// même s'il la ferme sans répondre (enregistré sur sa fiche) ; sa réponse est visible dans le back-office.
+// Première connexion : le client accepte ou refuse les campagnes marketing (question posée une fois par visite
+// tant qu'il n'a pas répondu ; sa réponse est enregistrée sur sa fiche, dans le back-office).
 function bkAskMarketing() {
-  if (!BK.client || BK.client.marketing !== null || BK.client.marketingAsked || BK.mkAsked || S.modal || S.view !== 'client') return;
-  BK.mkAsked = true; BK.client.marketingAsked = true; S.modal = { type: 'os-marketing' }; S.keepScroll = true; render();
-  if (osLive() && OpenStudio.markMarketingSeen) OpenStudio.markMarketingSeen().catch(() => {});
+  if (!BK.client || BK.client.marketing !== null || BK.mkAsked || S.modal || S.view !== 'client') return;
+  BK.mkAsked = true; S.modal = { type: 'os-marketing' }; S.keepScroll = true; render();
 }
 async function bkAnswerMarketing(optin) {
   BK.mkSaving = true; render();
@@ -2987,7 +2986,7 @@ const osInitials = n => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2)
 const osDate = d => d ? new Date(d).toLocaleDateString('fr-FR') : '';
 const osShort = d => d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) : '';
 const osMMSS = ms => ms ? `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}` : '';
-function osPkgVideos() { if (osLive()) { if (!BK.videos && !BK.loading) setTimeout(bkLoadVideos, 0); else if (BK.client && BK.client.marketing === null && !BK.client.marketingAsked && !BK.mkAsked) setTimeout(bkAskMarketing, 0); return BK.videos || []; } return []; }
+function osPkgVideos() { if (osLive()) { if (!BK.videos && !BK.loading) setTimeout(bkLoadVideos, 0); else if (BK.client && BK.client.marketing === null && !BK.mkAsked) setTimeout(bkAskMarketing, 0); return BK.videos || []; } return []; }
 function osOrders() {
   if (osLive() && !BKO.list && !BKO.loading) setTimeout(bkLoadOrders, 0);
   return (BKO.list || []).map(id => BKO.byId[id]).filter(o => o && o.status !== 'draft');

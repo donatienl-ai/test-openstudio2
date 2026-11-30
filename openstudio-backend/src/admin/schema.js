@@ -74,8 +74,6 @@ CREATE INDEX IF NOT EXISTS clients_access_due ON clients (broadcast_date)
 ALTER TABLE clients ADD COLUMN IF NOT EXISTS marketing_optin BOOLEAN;
 ALTER TABLE clients ADD COLUMN IF NOT EXISTS marketing_optin_at TIMESTAMPTZ;
 ALTER TABLE clients ADD COLUMN IF NOT EXISTS marketing_optin_source TEXT;
--- Fenêtre « offres réservées aux clients » montée une seule fois (première connexion), même sans réponse
-ALTER TABLE clients ADD COLUMN IF NOT EXISTS marketing_asked_at TIMESTAMPTZ;
 
 -- E-mails envoyés à chaque client (suivi sur la fiche)
 CREATE TABLE IF NOT EXISTS client_emails (

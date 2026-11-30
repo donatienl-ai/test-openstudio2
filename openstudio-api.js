@@ -149,8 +149,6 @@
   };
   /** Réponse du client sur les campagnes marketing (true : accepte, false : refuse). */
   const setMarketing = (optin) => call('POST', '/api/me/marketing', { body: { optin: Boolean(optin) } });
-  /** La fenêtre des offres a été montrée (une seule fois, à la première connexion). */
-  const markMarketingSeen = () => call('POST', '/api/me/marketing/seen');
   /** Adresse de lecture d'une vidéo du package (valable 1 heure). */
   const videoStreamUrl = (videoId) => call('GET', `/api/me/videos/${encodeURIComponent(videoId)}/stream`).then((d) => d.url);
   /** Connexion avec le code d'accès (OM-XXXX-XX) : la session est gardée dans ce navigateur. */
@@ -236,7 +234,6 @@
     getMyVideos,
     credits,
     setMarketing,
-    markMarketingSeen,
     loginWithCode,
     forgotCode,
     setBilling,
