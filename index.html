@@ -2835,7 +2835,38 @@ function render() {
   playing.forEach(p => { const v = root.querySelector(`video[data-vid="${CSS.escape(p.id)}"]`); if (!v) return; const go = () => { try { v.currentTime = p.t; if (!p.paused) v.play().catch(() => {}); } catch (e) {} }; if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true }); });
   after();
   navFit();
+  typoFix(root);
+  fitTitles(root);
   if (S.keepScroll) { window.scrollTo(0, scrollY); S.keepScroll = false; }
+}
+/* Typographie française : « ? », « : », « ; », « ! », « » », « ↗ » ne commencent jamais une ligne (espace insécable
+   avant), « « » ne la termine jamais. Fait sur le texte affiché, après chaque rendu. */
+function typoFix(el) {
+  const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  let n;
+  while ((n = tw.nextNode())) {
+    const v = n.nodeValue;
+    if (!/ [?:;!»↗→]|« /.test(v)) continue;
+    n.nodeValue = v.replace(/ ([?:;!»↗→])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+  }
+}
+/* Grands titres : un mot ne se coupe jamais en deux (« émissio / n », un point seul sur sa ligne). Si le mot le plus
+   long ne tient pas dans la largeur (petit écran, police plus large que prévu), le titre est réduit juste assez. */
+function fitTitles(el) {
+  el.querySelectorAll('h1, h2, .os-h2, .t').forEach(h => {
+    if (!h.offsetParent || h.dataset.fit === '0') return;
+    h.style.fontSize = '';
+    h.style.overflowWrap = 'normal';
+    const wide = () => h.scrollWidth > h.clientWidth || [...h.querySelectorAll('*')].some(c => c.scrollWidth > c.clientWidth && getComputedStyle(c).display === 'block');
+    if (wide()) {
+      const base = parseFloat(getComputedStyle(h).fontSize);
+      let size = base;
+      while (wide() && size > base * 0.55) { size *= 0.94; h.style.fontSize = size.toFixed(1) + 'px'; }
+    }
+    // Le titre tient : aucune coupure dans un mot (la ponctuation reste collée). Sinon, dernier recours
+    // (adresse e-mail très longue…) : coupure autorisée plutôt que débordement.
+    h.style.overflowWrap = wide() ? 'anywhere' : 'normal';
+  });
 }
 /* En-tête : dès que la navigation « bureau » ne tient plus sur une ligne (écran étroit, nom d'entreprise long,
    zoom, police plus grande), elle laisse la place à la barre avec menu burger. Mesure faite sans la classe,
@@ -2853,7 +2884,9 @@ function navFit() {
   });
   de.classList.toggle('nav-compact', wraps);
 }
-{ let raf = 0; window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(navFit); }); }
+{ let raf = 0; window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { navFit(); fitTitles(root); }); }); }
+// Les polices des titres arrivent après le premier affichage : les titres sont réajustés une fois chargées
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitTitles(root));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(navFit);
 function go(view, page, arg, fromHist) {
   S.mbOpen = false;
