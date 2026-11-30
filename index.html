@@ -1513,27 +1513,29 @@ html,body{overflow-x:clip}
 .vp.playing:hover .vp-ui,.vp.playing:focus-within .vp-ui{opacity:1}
 @media (hover:none){.vp.playing .vp-ui{opacity:1}}
 .vp-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-.vp-row>:first-child{justify-self:start}.vp-vol{justify-self:center;position:relative}.vp-more{justify-self:end;position:relative}
+.vp-row>:first-child{justify-self:start}.vp-vol{justify-self:center;position:relative}.vp-row>.vp-fs{justify-self:end}
 .vp .vp-btn{width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer}
 .vp .vp-btn:hover{background:rgba(255,255,255,.16)}
 .vp .vp-btn:focus-visible{outline:2px solid #fff;outline-offset:1px}
 /* volume : curseur vertical au survol (souris) ; au doigt, le bouton coupe/remet le son */
-.vp-vpop{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);padding:10px 8px 6px;border-radius:10px;background:rgba(10,10,30,.88);display:none}
-.vp-vol:hover .vp-vpop,.vp-vol:focus-within .vp-vpop{display:block}
-.vp-vpop::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px}
-.vp-vpop input{writing-mode:vertical-lr;direction:rtl;width:20px;height:84px;margin:0;accent-color:#fff;cursor:pointer;display:block}
+/* Curseur de volume : petite pilule verticale, détachée de 8 px au-dessus du bouton (ne touche jamais le rond) */
+.vp-vpop{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:28px;padding:10px 0;box-sizing:border-box;border-radius:14px;background:rgba(10,10,30,.88);display:none;justify-items:center}
+.vp-vol:hover .vp-vpop,.vp-vol:focus-within .vp-vpop{display:grid}
+.vp-vpop::after{content:"";position:absolute;left:-6px;right:-6px;top:100%;height:10px}
+.vp-vpop input{--p:100%;writing-mode:vertical-lr;direction:rtl;-webkit-appearance:none;appearance:none;width:16px;height:64px;margin:0;background:transparent;cursor:pointer;display:block}
+.vp-vpop input::-webkit-slider-runnable-track{width:4px;border-radius:4px;background:linear-gradient(to top,#fff var(--p),rgba(255,255,255,.35) var(--p))}
+.vp-vpop input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-left:-4px;border-radius:50%;background:#fff;border:0}
+.vp-vpop input::-moz-range-track{width:4px;border-radius:4px;background:rgba(255,255,255,.35)}
+.vp-vpop input::-moz-range-progress{width:4px;border-radius:4px;background:#fff}
+.vp-vpop input::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:0}
 @media (hover:none){.vp-vol:hover .vp-vpop{display:none}}
-.vp-menu{position:absolute;right:0;bottom:calc(100% + 4px);min-width:170px;max-width:calc(100vw - 32px);padding:6px;border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(10,10,30,.25);display:flex;flex-direction:column;z-index:3}
-.vp-menu[hidden]{display:none}
-.vp-menu button{display:flex;align-items:center;gap:4px;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--os-navy);font:inherit;font-size:14px;text-align:left;cursor:pointer;white-space:nowrap}
-.vp-menu button:hover,.vp-menu button:focus-visible{background:var(--os-tint)}
 .vp-seek{--p:0%;-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;background:transparent;cursor:pointer}
 .vp-seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,#fff var(--p),rgba(255,255,255,.35) var(--p))}
 .vp-seek::-moz-range-track{height:4px;border-radius:4px;background:rgba(255,255,255,.35)}
 .vp-seek::-moz-range-progress{height:4px;border-radius:4px;background:#fff}
 .vp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:#fff;border:0}
 .vp-seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:0}
-@media (pointer:coarse),(any-pointer:coarse),(max-width:760px){.vp .vp-btn{width:44px;height:44px;min-height:44px}.vp-menu button{min-height:44px}.vp-seek{height:28px}}
+@media (pointer:coarse),(any-pointer:coarse),(max-width:760px){.vp .vp-btn{width:44px;height:44px;min-height:44px}.vp-seek{height:28px}}
 /* Pied de carte : boutons alignés en bas, même si les titres font une ou trois lignes */
 .os-grid>.os-clip{height:100%}
 .os-grid>.os-clip .foot{flex:1;justify-content:space-between}
@@ -3050,14 +3052,14 @@ function osClipTitle(kd, x, i) {
 }
 /* ---------- Lecteur des vignettes « Mes vidéos » ----------
    Commandes maison (celles du navigateur ne se réorganisent pas) : lecture à gauche, son au centre
-   (curseur vertical au survol), menu ⋯ à droite, barre de progression dessous. Aucun redessin de la page :
+   (curseur vertical au survol), plein écran à droite, barre de progression dessous. Aucun redessin de la page :
    tout se pilote directement sur l'élément vidéo, la lecture n'est donc jamais interrompue. */
 const VP_ICO = {
   play: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
   pause: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>',
   vol: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="w1" d="M15.5 9a4 4 0 0 1 0 6"/><path class="w2" d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
   mute: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
-  more: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5.5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="18.5" r="1.8" fill="currentColor"/></svg>'
+  fs: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>'
 };
 function vpPlayer(url, title) {
   const t = esc(title || 'la vidéo');
@@ -3068,12 +3070,7 @@ function vpPlayer(url, title) {
         <button type="button" class="vp-btn" data-vp-act="play" aria-label="Lire ${t}">${VP_ICO.play}</button>
         <div class="vp-vol"><button type="button" class="vp-btn" data-vp-act="mute" aria-label="Couper le son">${VP_ICO.vol}</button>
           <div class="vp-vpop"><input type="range" min="0" max="1" step="0.05" value="1" data-vp-act="volume" aria-label="Volume"></div></div>
-        <div class="vp-more"><button type="button" class="vp-btn" data-vp-act="menu" aria-label="Plus d'options" aria-haspopup="menu" aria-expanded="false">${VP_ICO.more}</button>
-          <div class="vp-menu" role="menu" hidden>
-            <button type="button" role="menuitem" data-vp-act="fs">Plein écran</button>
-            <button type="button" role="menuitem" data-vp-act="speed">Vitesse : <b>1×</b></button>
-            ${document.pictureInPictureEnabled ? '<button type="button" role="menuitem" data-vp-act="pip">Image dans l\'image</button>' : ''}
-          </div></div>
+        <button type="button" class="vp-btn vp-fs" data-vp-act="fs" aria-label="Plein écran">${VP_ICO.fs}</button>
       </div>
       <input type="range" class="vp-seek" min="0" max="1000" step="1" value="0" data-vp-act="seek" aria-label="Position dans la vidéo">
     </div></div>`;
@@ -3084,22 +3081,17 @@ function vpSync(r, v) {
   const pb = r.querySelector('[data-vp-act="play"]'); if (pb) { pb.innerHTML = v.paused ? VP_ICO.play : VP_ICO.pause; pb.setAttribute('aria-label', v.paused ? 'Lire' : 'Mettre en pause'); }
   const mb = r.querySelector('[data-vp-act="mute"]'); const off = v.muted || v.volume === 0;
   if (mb) { mb.innerHTML = off ? VP_ICO.mute : VP_ICO.vol; mb.setAttribute('aria-label', off ? 'Remettre le son' : 'Couper le son'); }
-  const vr = r.querySelector('[data-vp-act="volume"]'); if (vr && document.activeElement !== vr) vr.value = v.muted ? 0 : v.volume;
+  const vr = r.querySelector('[data-vp-act="volume"]'); if (vr && document.activeElement !== vr) vr.value = v.muted ? 0 : v.volume; if (vr) vr.style.setProperty('--p', (v.muted ? 0 : v.volume) * 100 + '%');
   const sk = r.querySelector('.vp-seek'); if (sk && v.duration && document.activeElement !== sk) { sk.value = Math.round(v.currentTime / v.duration * 1000); }
   if (sk) sk.style.setProperty('--p', (sk.value / 10) + '%');
 }
-function vpCloseMenus(except) { document.querySelectorAll('.vp-menu:not([hidden])').forEach(m => { if (m !== except) { m.hidden = true; const b = m.parentElement.querySelector('[data-vp-act="menu"]'); if (b) b.setAttribute('aria-expanded', 'false'); } }); }
-const VP_SPEEDS = [1, 1.25, 1.5, 2, 0.75];
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-vp-act]');
-  if (!b) { if (e.target.matches('[data-vp-video]')) { const v = e.target; v.paused ? v.play() : v.pause(); } if (!e.target.closest('.vp-menu')) vpCloseMenus(); return; }
+  if (!b) { if (e.target.matches('[data-vp-video]')) { const v = e.target; v.paused ? v.play() : v.pause(); } return; }
   const o = vpOf(b); if (!o) return; const { r, v } = o; const act = b.dataset.vpAct;
   if (act === 'play') { if (v.paused) { document.querySelectorAll('[data-vp-video]').forEach(x => { if (x !== v) x.pause(); }); v.play(); } else v.pause(); }
   else if (act === 'mute') { v.muted = !(v.muted || v.volume === 0) ? true : false; if (!v.muted && v.volume === 0) v.volume = 1; }
-  else if (act === 'menu') { const m = b.parentElement.querySelector('.vp-menu'); const open = m.hidden; vpCloseMenus(m); m.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (open) { const f = m.querySelector('button'); if (f) f.focus(); } }
-  else if (act === 'fs') { vpCloseMenus(); (v.requestFullscreen ? v.requestFullscreen() : v.webkitEnterFullscreen && v.webkitEnterFullscreen()); }
-  else if (act === 'pip') { vpCloseMenus(); if (document.pictureInPictureElement === v) document.exitPictureInPicture(); else v.requestPictureInPicture().catch(() => {}); }
-  else if (act === 'speed') { const i = (VP_SPEEDS.indexOf(v.playbackRate) + 1) % VP_SPEEDS.length; v.playbackRate = VP_SPEEDS[i]; b.querySelector('b').textContent = String(VP_SPEEDS[i]).replace('.', ',') + '×'; }
+  else if (act === 'fs') { (v.requestFullscreen ? v.requestFullscreen() : v.webkitEnterFullscreen && v.webkitEnterFullscreen()); }
   vpSync(r, v);
 });
 document.addEventListener('input', e => {
@@ -3110,7 +3102,6 @@ document.addEventListener('input', e => {
   vpSync(r, v);
 });
 ['play', 'pause', 'timeupdate', 'volumechange', 'loadedmetadata', 'ended'].forEach(ev => document.addEventListener(ev, e => { const v = e.target; if (v && v.matches && v.matches('[data-vp-video]')) vpSync(v.closest('[data-vp]'), v); }, true));
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.vp-menu:not([hidden])')) { vpCloseMenus(); e.stopPropagation(); } }, true);
 function osClipCard(x) {
   return `<article class="os-clip"><div class="box ${osFmtCls(x.fmt)}">${vpPlayer(x.url, x.title)}</div>
     <div class="foot"><div style="min-width:0"><b title="${esc(x.title)}">${esc(x.title)}</b></div><div class="soc-foot"><a class="os-iconbtn" href="${esc(x.dl)}" download="${esc(x.name || '')}" aria-label="Télécharger ${esc(x.title)}" title="Télécharger">${DL_SVG}</a>${x.id && socEnabled() ? `<button type="button" class="soc-pubbtn" data-a="soc-open" data-arg="${esc(x.id)}">${SOC_PUB_SVG}Publier</button>` : ''}</div></div></article>`;
