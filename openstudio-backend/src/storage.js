@@ -67,8 +67,22 @@ async function head(key) {
     return { exists: true, size: Number(r.ContentLength || 0), contentType: r.ContentType };
   } catch (e) {
     if (e?.$metadata?.httpStatusCode === 404 || e?.name === 'NotFound') return { exists: false };
-    throw e;
+    throw readableError(e);
   }
+}
+
+/**
+ * Une vérification (HEAD) refusée ne renvoie aucun texte : le SDK affiche « UnknownError ».
+ * On le remplace par la cause probable, pour les logs et le back-office.
+ */
+function readableError(e) {
+  const status = e?.$metadata?.httpStatusCode;
+  if (status === 403) {
+    return new Error('Stockage Backblaze : accès refusé (403). Cause la plus fréquente : plafond journalier de téléchargement atteint (Backblaze → Caps & Alerts) ; sinon clé de stockage invalide.');
+  }
+  if (status === 401) return new Error('Stockage Backblaze : clé refusée (401). Vérifiez STORAGE_ACCESS_KEY_ID et STORAGE_SECRET_ACCESS_KEY sur Render.');
+  if (e && (e.name === 'UnknownError' || e.message === 'UnknownError') && status) return new Error(`Stockage Backblaze : erreur ${status} sans détail`);
+  return e;
 }
 
 async function getStream(key) {
