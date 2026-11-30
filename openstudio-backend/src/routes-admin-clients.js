@@ -471,7 +471,12 @@ router.post('/admin/clients/:id/contents/delete', requireTeam, json, wrap(async 
 /* ------------------------------------------------------------------ Logos des vidéos */
 
 const LOGO_EXTS = ['.png', '.jpg', '.jpeg', '.webp'];
-const LOGO_COLUMNS = { company: ['logo_key', 'logo_position'], media: ['media_logo_key', 'media_logo_position'] };
+const LOGO_COLUMNS = {
+  company: ['logo_key', 'logo_position'], media: ['media_logo_key', 'media_logo_position'],
+  // Visuels plein écran de l'ouverture (bloc « Habillage »)
+  opening_v: ['opening_v_key', null], opening_h: ['opening_h_key', null],
+};
+const LOGO_NAMES = { company: 'entreprise', media: 'média', opening_v: 'ouverture verticale', opening_h: 'ouverture horizontale' };
 const preview = (key) => (key ? storage.presignDownload(key, path.basename(key), 'inline', 3600).catch(() => null) : null);
 
 /** Logos du client (aperçus signés) + logo OpenMedias de l'écran de fin. */
@@ -479,6 +484,8 @@ async function logosView(c) {
   const set = await branding.clientLogos(c);
   const om = await branding.get();
   return {
+    opening: { vertical: await preview(set.opening.vertical), horizontal: await preview(set.opening.horizontal) },
+    overlay: Boolean(mapping.logos.overlay),
     company: { url: await preview(set.company.key), position: set.company.position },
     media: {
       url: await preview(set.media.key), position: set.media.position, source: set.media.source,
@@ -488,7 +495,7 @@ async function logosView(c) {
     programmes: await clientProgrammesView(c),
     openmedias: { url: await preview(om.openmediasLogoKey), custom: Boolean(om.openmediasLogoKey) },
     positions: branding.POSITIONS,
-    bumpers: mapping.bumpers ? { kinds: mapping.bumpers.kinds, introSec: mapping.bumpers.introSec, outroSec: mapping.bumpers.outroSec } : null,
+    bumpers: mapping.bumpers ? { kinds: mapping.bumpers.kinds, introSec: mapping.bumpers.introSec, outroSec: mapping.bumpers.outroSec, fadeSec: mapping.bumpers.fadeSec } : null,
   };
 }
 
@@ -532,7 +539,7 @@ router.post('/admin/clients/:id/logos', requireTeam, json, wrap(async (req, res)
   const { kind, key, position } = req.body || {};
   const cols = LOGO_COLUMNS[kind];
   if (!cols) return res.status(400).json({ error: 'Logo inconnu' });
-  const sets = []; const params = [c.id]; const detail = { logo: kind === 'company' ? 'entreprise' : 'média' };
+  const sets = []; const params = [c.id]; const detail = { logo: LOGO_NAMES[kind] };
   if (key !== undefined) {
     if (key !== null && !String(key).startsWith(`clients/${c.id}/logos/${kind}/`)) return res.status(400).json({ error: 'Fichier de logo invalide' });
     if (key && !((await storage.head(key).catch(() => null)) || {}).exists) return res.status(400).json({ error: 'Le logo n’a pas été reçu : recommencez l’envoi.' });
@@ -545,7 +552,7 @@ router.post('/admin/clients/:id/logos', requireTeam, json, wrap(async (req, res)
     }
   }
   if (position !== undefined) {
-    if (!branding.POSITIONS.includes(position)) return res.status(400).json({ error: 'Position inconnue' });
+    if (!cols[1] || !branding.POSITIONS.includes(position)) return res.status(400).json({ error: 'Position inconnue' });
     params.push(position); sets.push(`${cols[1]} = $${params.length}`); detail.position = position;
   }
   if (!sets.length) return res.status(400).json({ error: 'Rien à modifier' });

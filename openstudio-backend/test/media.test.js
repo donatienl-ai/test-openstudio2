@@ -157,3 +157,24 @@ test('logos sur vidéo horizontale : même taille qu’en vertical, hauteur plaf
   assert.match(h, /\[v1\]\[lg2\]overlay=x=W-w-32:y=32/);
   assert.match(h, /\[0:v\]\[lg1\]overlay=x=W-w-32-178:y=32/);
 });
+
+test('habillage : visuel plein écran d’ouverture et sous-titres dans le même encodage', () => {
+  const { buildBumperGraph } = require('../src/media/ffmpeg');
+  const g = buildBumperGraph({ width: 1920, height: 1080, mainSec: 60, introSec: 2, outroSec: 2, fadeSec: 0.5, logoWidthRatio: 0.4, introFull: true, mainFilter: "subtitles=filename='/tmp/s.srt'", audio: true });
+  // Visuel ramené à la taille de l'image sans déformation, centré sur l'image floutée
+  assert.match(g.filter, /\[2:v\]scale=1920:1080:force_original_aspect_ratio=decrease,format=rgba\[ilogo\]/);
+  assert.match(g.filter, /\[0:v\]subtitles=filename='\/tmp\/s.srt',scale=1920:1080/);
+  // Sans visuel : logo centré, rapporté au petit côté (pas 40 % de 1920 px)
+  const l = buildBumperGraph({ width: 1920, height: 1080, mainSec: 60, introSec: 2, outroSec: 2, fadeSec: 0.5, logoWidthRatio: 0.4, audio: false });
+  assert.match(l.filter, /\[2:v\]scale=432:270:force_original_aspect_ratio=decrease/);
+});
+
+test('écran d’ouverture : visuel de la même orientation, sinon l’autre, sinon le logo', () => {
+  const { openingFor } = require('../src/pipeline');
+  const V = { width: 1080, height: 1920 }; const H = { width: 1920, height: 1080 };
+  assert.deepEqual(openingFor({ vertical: 'v.png', horizontal: 'h.png', logo: 'l.png' }, V), { path: 'v.png', full: true });
+  assert.deepEqual(openingFor({ vertical: 'v.png', horizontal: 'h.png', logo: 'l.png' }, H), { path: 'h.png', full: true });
+  assert.deepEqual(openingFor({ vertical: 'v.png', horizontal: null, logo: 'l.png' }, H), { path: 'v.png', full: true });
+  assert.deepEqual(openingFor({ vertical: null, horizontal: null, logo: 'l.png' }, V), { path: 'l.png', full: false });
+  assert.equal(openingFor({ vertical: null, horizontal: null, logo: null }, V), null);
+});

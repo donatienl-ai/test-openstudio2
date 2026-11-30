@@ -277,9 +277,56 @@
   var POS_ARROWS = { 'top-left': '↖', 'top-right': '↗', 'bottom-left': '↙', 'bottom-right': '↘' };
 
   /** Fiche client : logos de l'entreprise et du média, leur position, et l'habillage des vidéos. */
+  /**
+   * Bloc « Habillage » : écran d'ouverture plein écran propre au client (visuel vertical et horizontal,
+   * à fond transparent, posé sur l'image floutée de la vidéo) et écran de fin OpenMedias, commun à tous.
+   * Remplace les logos incrustés dans un coin (bloc Logos, encore affiché si l'incrustation est réactivée).
+   */
+  function habillageCard(d) {
+    var L = d.logos;
+    var busy = S.logoBusy || '';
+    var b = L.bumpers || { introSec: 2, outroSec: 2, fadeSec: 0.5, kinds: [] };
+    var dis = busy ? ' disabled' : '';
+    function slot(kind, title, use, size, url, orient) {
+      return '<div class="hab-col"><h3>' + esc(title) + '</h3><span class="small muted">' + esc(use) + '</span>' +
+        '<div class="hab-frame ' + orient + '"><span class="hab-blur" aria-hidden="true"></span>' +
+        (busy === kind ? '<span class="hab-msg">Envoi en cours…</span>' : url ? '<img src="' + esc(url) + '" alt="' + esc(title) + '">' : '<span class="hab-msg">Aucun visuel</span>') + '</div>' +
+        '<div class="btns left"><label class="btn small secondary file-btn">' + (url ? 'Remplacer' : 'Ajouter le visuel') + '<input type="file" accept="image/png,image/webp" data-logo="' + kind + '"' + dis + '></label>' +
+        (url ? '<button class="btn small secondary" type="button" data-a="logo-remove" data-id="' + kind + '"' + (S.busy ? ' disabled' : '') + '>Retirer</button>' : '') + '</div>' +
+        '<span class="small muted">PNG ' + esc(size) + ' px, fond transparent.</span></div>';
+    }
+    var o = L.opening || {};
+    var none = !o.vertical && !o.horizontal && !L.company.url;
+    var partial = !none && (!o.vertical || !o.horizontal);
+    return '<div class="card"><div class="card-head"><h2>Habillage des vidéos</h2></div>' +
+      (none ? '<div class="warn mb">Il manque l’écran d’ouverture : le client ne pourra pas lancer de vidéos tant qu’il manque.</div>'
+        : partial ? '<p class="small mb">' + (o.vertical || o.horizontal ? 'Un seul format déposé : il est repris, sans déformation, pour l’autre format.' : 'Pas encore de visuel : le logo de l’entreprise est centré sur l’ouverture.') + '</p>' : '') +
+      '<p class="small muted mb">Chaque vidéo (capsules, teaser, interview sous-titrée) s’ouvre sur l’écran du client et se termine sur l’écran OpenMedias. Aucun logo n’est incrusté pendant la vidéo.</p>' +
+      '<div class="hab-grid">' +
+      slot('opening_v', 'Ouverture · vertical', 'Capsules et teaser (9:16)', '1080 × 1920', o.vertical, 'v') +
+      slot('opening_h', 'Ouverture · horizontal', 'Interview sous-titrée (16:9)', '1920 × 1080', o.horizontal, 'h') +
+      '<div class="hab-col"><h3>Fin · commune à tous</h3><span class="small muted">Bleu nuit OpenMedias et logo blanc</span>' +
+        '<div class="hab-frame v end">' + (busy === 'openmedias' ? '<span class="hab-msg">Envoi…</span>' : '<img class="om" src="' + esc(L.openmedias.url || 'om-default.png') + '" alt="Logo OpenMedias">') + '</div>' +
+        '<div class="btns left"><label class="btn small secondary file-btn">Remplacer le logo<input type="file" accept="image/png,image/webp" data-logo="openmedias"' + dis + '></label>' +
+        (L.openmedias.custom ? '<button class="btn small secondary" type="button" data-a="logo-om-reset"' + (S.busy ? ' disabled' : '') + '>Logo par défaut</button>' : '') + '</div></div>' +
+      '</div>' +
+      '<div class="hab-steps small"><b>Déroulé</b><ol>' +
+        '<li>Ouverture (' + b.introSec + ' s) : le visuel du client sur l’image floutée de la vidéo, puis fondu (' + String(b.fadeSec).replace('.', ',') + ' s) vers la vidéo nette.</li>' +
+        '<li>La vidéo, sans logo incrusté.</li>' +
+        '<li>Fin (' + b.outroSec + ' s) : fondu de la vidéo vers le bleu nuit OpenMedias opaque, avec le logo OpenMedias.</li></ol>' +
+        '<figure class="bumper-visual"><img src="habillage-apercu.jpg" alt="Images successives d’une capsule habillée : visuel d’ouverture sur l’image floutée, fondu vers la vidéo, vidéo, fondu de fin, écran OpenMedias" loading="lazy">' +
+        '<figcaption class="small muted">Rendu réel de la plateforme, avec un visuel d’exemple.</figcaption></figure></div>' +
+      '<div class="hab-logo"><span class="logo-box sm">' + (busy === 'company' ? '<span class="small muted">Envoi…</span>' : L.company.url ? '<img src="' + esc(L.company.url) + '" alt="Logo de l’entreprise">' : '<span class="small muted">Aucun</span>') + '</span>' +
+        '<div><b class="small">Logo de l’entreprise (secours)</b><br><span class="small muted">Sans visuel d’ouverture, il est centré automatiquement sur l’image floutée.</span></div>' +
+        '<label class="btn small secondary file-btn">' + (L.company.url ? 'Remplacer' : 'Ajouter') + '<input type="file" accept="image/png,image/jpeg,image/webp" data-logo="company"' + dis + '></label>' +
+        (L.company.url ? '<button class="btn small secondary" type="button" data-a="logo-remove" data-id="company"' + (S.busy ? ' disabled' : '') + '>Retirer</button>' : '') + '</div>' +
+      '</div>';
+  }
+
   function logosCard(d) {
     var L = d.logos;
     if (!L) return '';
+    if (!L.overlay) return habillageCard(d);
     var busy = S.logoBusy || '';
     function one(kind, title, hint) {
       var x = L[kind];
@@ -364,7 +411,7 @@
     var busyKey = kind; if (forProg) kind = 'media';
     var om = kind === 'openmedias';
     var base = om ? '/admin/branding/openmedias-logo' : '/admin/clients/' + encodeURIComponent(c.id) + '/logos';
-    if (file.size > 10 * 1024 * 1024) { S.error = 'Logo trop lourd (10 Mo maximum).'; return render(); }
+    if (file.size > 10 * 1024 * 1024) { S.error = (kind.indexOf('opening') === 0 ? 'Visuel' : 'Logo') + ' trop lourd (10 Mo maximum).'; return render(); }
     S.logoBusy = busyKey;
     withBusy(api('POST', base + '/upload', { kind: kind, fileName: file.name, contentType: file.type }).then(function (u) {
       return putFile(u.uploadUrl, file, u.headers, function () {}).then(function () {
@@ -372,7 +419,7 @@
       });
     }).then(function () {
       S.logoBusy = '';
-      toast(om ? 'Logo OpenMedias remplacé' : 'Logo enregistré');
+      toast(om ? 'Logo OpenMedias remplacé' : kind.indexOf('opening') === 0 ? 'Visuel d’ouverture enregistré' : 'Logo enregistré');
       return loadClients();
     }, function (e) { S.logoBusy = ''; throw e; }));
   }
@@ -1643,8 +1690,9 @@
     'toggle-retired': function () { S.showRetired = !S.showRetired; render(); },
     'logo-remove': function (kind) {
       var c = S.client.client;
-      if (!window.confirm('Retirer ce logo ?')) return;
-      withBusy(api('POST', '/admin/clients/' + encodeURIComponent(c.id) + '/logos', { kind: kind, key: null }).then(function (d) { S.client.logos = d.logos; toast('Logo retiré'); }));
+      var visual = kind.indexOf('opening') === 0;
+      if (!window.confirm(visual ? 'Retirer ce visuel d’ouverture ?' : 'Retirer ce logo ?')) return;
+      withBusy(api('POST', '/admin/clients/' + encodeURIComponent(c.id) + '/logos', { kind: kind, key: null }).then(function (d) { S.client.logos = d.logos; toast(visual ? 'Visuel retiré' : 'Logo retiré'); }));
     },
     'prog-logo-remove': function (id) {
       if (!window.confirm('Retirer le logo de cette émission ? Ses vidéos sortiront sans logo de média, sauf pour les clients qui ont leur propre logo.')) return;

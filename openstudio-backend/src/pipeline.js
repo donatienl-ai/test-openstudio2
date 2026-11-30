@@ -21,7 +21,7 @@ const branding = require('./media/branding');
 const opus = require('./opusclip/client');
 const { buildProjectPayload, interpretProjectStatus, estimateCredits, shortId, capsuleDelivery } = require('./opusclip/payload');
 const { isLiveOrder, liveTestGuard } = require('./opusclip/mode');
-const { probeDurationSec, renderFinal, buildForceStyle, addBumpers } = require('./media/ffmpeg');
+const { probeDurationSec, probeVideoSize, renderFinal, buildForceStyle, addBumpers } = require('./media/ffmpeg');
 const { clipTranscript } = require('./social/transcript');
 const { capsuleTitle } = require('./media/keywords');
 const { mp4DurationSec } = require('./media/mp4duration');
@@ -149,26 +149,36 @@ function slug(s) {
 }
 
 /**
- * Logos à incruster, dans l'ordre de gauche à droite : entreprise du client, puis média.
- * Positions réglées sur la fiche client (bloc « Logos » du back-office).
+ * Habillage du client :
+ *  - opening : visuels plein écran de l'ouverture (vertical / horizontal), déposés dans la fiche client
+ *    (bloc « Habillage »), et le logo de l'entreprise, utilisé seul (centré) quand il n'y a pas de visuel ;
+ *  - logos : logos incrustés dans un coin pendant la vidéo, seulement si mapping.logos.overlay est actif.
  */
-async function prepareLogos(order, tmp, { requireClientLogo }) {
+async function prepareBranding(order, tmp, { requireClientLogo }) {
   const logos = [];
-  const add = async (key, position, name, role) => {
+  const fetchFile = async (key, name) => {
     const p = path.join(tmp, `${name}${path.extname(key) || '.png'}`);
-    await storage.downloadToFile(key, p);
-    logos.push({ path: p, position, role });
+    if (!fs.existsSync(p)) await storage.downloadToFile(key, p);
+    return p;
   };
   const client = order.client_id ? await clients.get(order.client_id) : null;
   const set = await branding.clientLogos(client || {}, order.options.programmeId);
   const clientLogo = order.options.clientLogoKey || set.company.key;
-  if (clientLogo) await add(clientLogo, set.company.position, 'logo-client', 'company');
-  if (set.media.key) await add(set.media.key, set.media.position, 'logo-programme', 'media');
-  if (!clientLogo && requireClientLogo && config.opus.dryRun) {
-    // Tests (envoi réel ciblé) : le client de test n'a pas forcément de logo ; on livre sans, en le signalant.
-    console.warn(`[order ${shortId(order.id)}] pas de logo client : capsules livrées sans (mode test uniquement)`);
-  } else if (!clientLogo && requireClientLogo) throw new Error("Logo de l'entreprise cliente manquant (à ajouter dans la fiche client)");
-  return logos;
+  const opening = {
+    vertical: set.opening.vertical ? await fetchFile(set.opening.vertical, 'ouverture-verticale') : null,
+    horizontal: set.opening.horizontal ? await fetchFile(set.opening.horizontal, 'ouverture-horizontale') : null,
+    logo: clientLogo ? await fetchFile(clientLogo, 'logo-client') : null,
+  };
+  if (mapping.logos.overlay) {
+    if (clientLogo) logos.push({ path: opening.logo, position: set.company.position, role: 'company' });
+    if (set.media.key) logos.push({ path: await fetchFile(set.media.key, 'logo-programme'), position: set.media.position, role: 'media' });
+  }
+  const hasBrand = opening.vertical || opening.horizontal || opening.logo;
+  if (!hasBrand && requireClientLogo && config.opus.dryRun) {
+    // Tests (envoi réel ciblé) : le client de test n'a pas forcément d'habillage ; on livre sans, en le signalant.
+    console.warn(`[order ${shortId(order.id)}] ni visuel d'ouverture ni logo client : ouverture sur le logo OpenMedias (mode test uniquement)`);
+  } else if (!hasBrand && requireClientLogo) throw new Error("Visuel d'ouverture ou logo de l'entreprise manquant (à ajouter dans la fiche client, bloc Habillage)");
+  return { logos, opening };
 }
 
 async function finalize(order) {
@@ -217,33 +227,54 @@ function planCapsules(ranked, targetSec, toleranceSec, max) {
   return plan;
 }
 
-/**
- * Habillage d'ouverture (logo de l'entreprise) et de fin (logo OpenMedias) en fondu, sur place.
- * Sans logo d'entreprise (mode test uniquement), le logo OpenMedias sert aussi à l'ouverture.
- */
 /** Durée ajoutée par l'habillage pour ce type de livraison (0 s si pas d'habillage). */
 function habillageSec(kind) {
   const b = mapping.bumpers;
   return b && b.enabled && b.kinds.includes(kind) ? b.introSec + b.outroSec - 2 * b.fadeSec : 0;
 }
 
-async function applyBumpers(file, kind, logos, tmp, n) {
-  const b = mapping.bumpers;
-  if (!b || !b.enabled || !b.kinds.includes(kind)) return;
-  const company = logos.find((l) => l.role === 'company');
-  let om = branding.DEFAULT_OM_LOGO;
+/** Écran d'ouverture adapté à la vidéo : visuel de la même orientation, sinon l'autre, sinon le logo seul. */
+function openingFor(opening, size) {
+  const horizontal = size && size.width > size.height;
+  const visual = horizontal ? opening.horizontal || opening.vertical : opening.vertical || opening.horizontal;
+  if (visual) return { path: visual, full: true };
+  return opening.logo ? { path: opening.logo, full: false } : null;
+}
+
+async function openmediasLogo(tmp) {
   const custom = (await branding.get()).openmediasLogoKey;
-  if (custom) {
-    om = path.join(tmp, `logo-openmedias${path.extname(custom) || '.png'}`);
-    if (!fs.existsSync(om)) await storage.downloadToFile(custom, om);
-  }
+  if (!custom) return branding.DEFAULT_OM_LOGO;
+  const om = path.join(tmp, `logo-openmedias${path.extname(custom) || '.png'}`);
+  if (!fs.existsSync(om)) await storage.downloadToFile(custom, om);
+  return om;
+}
+
+const bumpersOn = (kind) => Boolean(mapping.bumpers && mapping.bumpers.enabled && mapping.bumpers.kinds.includes(kind));
+
+/**
+ * Ajoute l'ouverture et la fin à `input` et écrit `output` (un seul encodage).
+ * `subtitles` : sous-titres incrustés dans la vidéo pendant ce même encodage.
+ */
+async function bumperRender({ input, output, brand, tmp, subtitles = null }) {
+  const b = mapping.bumpers;
+  const om = await openmediasLogo(tmp);
+  const intro = openingFor(brand.opening, await probeVideoSize(input).catch(() => null)) || { path: om, full: false };
+  await addBumpers({
+    input, output, introLogo: intro.path, introFull: intro.full, outroLogo: om, subtitles,
+    introSec: b.introSec, outroSec: b.outroSec, fadeSec: b.fadeSec, logoWidthRatio: b.logoWidthRatio, outroColor: b.outroColor,
+  });
+}
+
+async function applyBumpers(file, kind, brand, tmp, n) {
+  if (!bumpersOn(kind)) return;
   const out = path.join(tmp, `habille-${n}.mp4`);
-  await addBumpers({ input: file, output: out, introLogo: company ? company.path : om, outroLogo: om, introSec: b.introSec, outroSec: b.outroSec, fadeSec: b.fadeSec, logoWidthRatio: b.logoWidthRatio, outroColor: b.outroColor });
+  await bumperRender({ input: file, output: out, brand, tmp });
   fs.renameSync(out, file);
 }
 
 async function finalizeCapsules(order, tmp) {
-  const logos = await prepareLogos(order, tmp, { requireClientLogo: true });
+  const brand = await prepareBranding(order, tmp, { requireClientLogo: true });
+  const { logos } = brand;
   const all = (await opus.getExportableClips(order.opus_project_id)).filter((c) => c.uriForExport);
   if (!all.length) throw new Error("OpusClip n'a renvoyé aucun clip exportable");
   // Les meilleures propositions d'abord (score OpusClip s'il est fourni), limitées à maxClips.
@@ -282,7 +313,7 @@ async function finalizeCapsules(order, tmp) {
     const output = path.join(tmp, `final-${n}.mp4`);
     await downloadUrlToFile(clip.uriForExport, input);
     await renderFinal({ input, output, logos, widthRatio: mapping.logos.widthRatio, marginRatio: mapping.logos.marginRatio, maxHeightRatio: mapping.logos.maxHeightRatio, maxDurationSec: content, startSec });
-    await applyBumpers(output, delivery.kind, logos, tmp, n);
+    await applyBumpers(output, delivery.kind, brand, tmp, n);
     const finalSec = await probeDurationSec(output).catch(() => null);
 
     const fileName = delivery.kind === 'teaser'
@@ -387,13 +418,21 @@ async function finalizeSubtitles(order, tmp) {
     outlineColour: conf.style.outlineColour,
     primaryColour: conf.style.primaryColour,
   });
-  const logos = mapping.logos.onSubtitledVideo ? await prepareLogos(order, tmp, { requireClientLogo: true }) : [];
+  const brand = mapping.logos.onSubtitledVideo || bumpersOn('subtitles')
+    ? await prepareBranding(order, tmp, { requireClientLogo: true }) : { logos: [], opening: {} };
   const output = path.join(tmp, 'final.mp4');
-  await renderFinal({
-    input, output, logos,
-    widthRatio: mapping.logos.widthRatio, marginRatio: mapping.logos.marginRatio, maxHeightRatio: mapping.logos.maxHeightRatio,
-    subtitles: { srtPath, forceStyle },
-  });
+  const subtitles = { srtPath, forceStyle };
+  if (bumpersOn('subtitles') && !brand.logos.length) {
+    // Écran d'ouverture + sous-titres + fin en un seul encodage (vidéo entière : on évite de l'encoder deux fois)
+    await bumperRender({ input, output, brand, tmp, subtitles });
+  } else {
+    await renderFinal({
+      input, output, logos: brand.logos,
+      widthRatio: mapping.logos.widthRatio, marginRatio: mapping.logos.marginRatio, maxHeightRatio: mapping.logos.maxHeightRatio,
+      subtitles,
+    });
+    await applyBumpers(output, 'subtitles', brand, tmp, 'st');
+  }
   const fileName = `video_${base}.mp4`;
   const key = `commandes/${order.id}/subtitles/${fileName}`;
   const size = await storage.uploadFile(key, output);
@@ -404,4 +443,4 @@ async function finalizeSubtitles(order, tmp) {
   });
 }
 
-module.exports = { submit, poll, finalize, sourceKeyFor, pickClipsForDuration, planCapsules };
+module.exports = { submit, poll, finalize, sourceKeyFor, pickClipsForDuration, planCapsules, openingFor };

@@ -82,6 +82,8 @@ async function clientLogos(client, programmeId = null) {
   // Le Figaro et sur BFM Business garde le bon logo sur chaque vidéo). Ancien logo sans émission : partout.
   const own = client.media_logo_key && (!client.media_logo_programme_id || client.media_logo_programme_id === progId) ? client.media_logo_key : null;
   return {
+    // Visuels plein écran de l'ouverture (fond transparent, posés sur l'image floutée de la vidéo)
+    opening: { vertical: client.opening_v_key || null, horizontal: client.opening_h_key || null },
     company: { key: client.logo_key || null, position: POSITIONS.includes(client.logo_position) ? client.logo_position : mapping.logos.clientPosition },
     media: {
       key: own || (prog && prog.key) || null,

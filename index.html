@@ -2303,7 +2303,7 @@ function flowRows(v) {
   const rows = [['Émission', v ? [v.media, v.title].filter(Boolean).join(' · ') : '—', 'step|1'], ['Type', FLOW_KINDS[kd].short, 'step|2']];
   if (kd === 'subtitles') rows.push(['Sous-titres', flowSubLang() === 'en' ? 'En anglais (traduction automatique)' : 'En français, transcription automatique', 'mod']);
   else rows.push(['Format', `${f[1]} ${f[0]}`, 'mod'], ['Durée', kd === 'teaser' ? '15 s' : `${flowDur()} s par capsule`, 'mod'], ['Sous-titres', S.cap.subs === false ? 'Sans sous-titres' : 'En blanc, texte simple', 'mod']);
-  rows.push(['Habillage', 'Logo de l’émission et logo de votre entreprise', ''], ['Livraison', 'À télécharger dans Mes créations', '']);
+  rows.push(['Habillage', 'Écran d’ouverture à vos couleurs, écran de fin OpenMedias', ''], ['Livraison', 'À télécharger dans Mes créations', '']);
   return rows;
 }
 function flowStepper(n) {
@@ -2362,7 +2362,7 @@ function bkCapsulesPage(c) {
         <p class="mut" style="margin:0;font-size:14px;line-height:1.5">Vous voyez ici les émissions de votre package.</p></section>`;
   } else if (n === 2) {
     const ill = { capsules: '<i style="width:38px;height:68px"></i><i style="width:38px;height:68px;background:#48406E"></i><i style="width:38px;height:68px;background:#384868"></i>', teaser: '<i style="width:46px;height:82px"></i>', subtitles: '<i style="width:150px;height:84px"></i>' };
-    main = `<section class="os-card" aria-labelledby="q-type"><div><h2 id="q-type">Que voulez-vous en faire ?</h2><div class="sub">Le logo de l'émission et le vôtre sont ajoutés dans tous les cas.</div></div>
+    main = `<section class="os-card" aria-labelledby="q-type"><div><h2 id="q-type">Que voulez-vous en faire ?</h2><div class="sub">Chaque vidéo s'ouvre sur votre écran d'ouverture et se termine sur l'écran OpenMedias.</div></div>
       <div class="os-opts" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${Object.entries(FLOW_KINDS).map(([id, x]) => `<button type="button" class="os-opt" data-a="bk-kind" data-arg="${id}" aria-pressed="${kd === id}" style="gap:14px"><span class="ill" aria-hidden="true">${ill[id]}</span><span class="mono">${esc(x.tag)}</span><b style="font-size:16px">${esc(x.label)}</b><span class="d" style="font-size:14px;line-height:1.45">${esc(x.desc)}</span>${osLive() ? crTag(crCostTxt(id, v)) : ''}</button>`).join('')}</div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px 18px;border-radius:12px;background:var(--os-bg)"><span style="font-size:14px;line-height:1.5"><b style="font-weight:600">Envie d'un montage fait main ?</b> Nos monteurs réalisent votre vidéo de A à Z.</span><button class="os-link" style="font-family:Garet,Outfit,Inter,sans-serif;font-weight:800;font-size:12px;letter-spacing:.06em;text-decoration:none;text-transform:uppercase" data-a="mt-open">Confier ma vidéo à un monteur ↗</button></div></section>`;
   } else if (n === 3) {
@@ -2383,7 +2383,7 @@ function bkCapsulesPage(c) {
         <div class="os-opts" role="group" aria-label="Format">${[['9:16', 'Vertical 9:16', 'Reels, TikTok, Shorts, stories LinkedIn', 56, 100], ['1:1', 'Carré 1:1', 'Fil LinkedIn, Instagram', 84, 84], ['16:9', 'Horizontal 16:9', 'YouTube, votre site, salons', 140, 79]].map(([f, l, u, w, h]) => `<button type="button" class="os-opt" data-a="cap-fmt" data-arg="${f}" aria-pressed="${k.fmt === f}"><span class="shape"><i style="width:${w}px;height:${h}px"></i></span><b>${l}</b><span class="d">${u}</span></button>`).join('')}</div></section>
       <section class="os-card" aria-labelledby="q-duree"><h2 id="q-duree">${kd === 'teaser' ? 'Durée du teaser' : 'Durée de chaque capsule'}</h2>
         ${kd === 'teaser' ? `<p class="mut" style="margin:0">15 secondes : le bon format pour annoncer votre passage.</p>` : `<div style="display:flex;flex-direction:column;gap:8px"><span class="mut" style="font-size:13px">Durée de chaque capsule</span><div class="os-seg" role="group" aria-label="Durée">${CAP_OPTIONS.kinds[0].durs.map(d => `<button type="button" data-a="cap-dur" data-arg="${d}" aria-pressed="${k.dur === d}">${d} s</button>`).join('')}</div></div>`}
-        <p class="mut" style="margin:0;font-size:14px;line-height:1.5">Les meilleurs moments de l'interview sont repérés automatiquement. Le logo de l'émission et le vôtre sont ajoutés sur chaque ${kd === 'teaser' ? 'vidéo' : 'capsule'}.</p></section>
+        <p class="mut" style="margin:0;font-size:14px;line-height:1.5">Les meilleurs moments de l'interview sont repérés automatiquement. Chaque ${kd === 'teaser' ? 'vidéo' : 'capsule'} s'ouvre sur votre écran d'ouverture et se termine sur l'écran OpenMedias.</p></section>
       <section class="os-card" aria-labelledby="q-style"><h2 id="q-style">Sous-titres</h2>
         <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center"><div class="frame ${fmtClass(k.fmt)}" data-style="${k.style}" style="--hl:${m.accent}">${scene(v)}${capMarks(m)}${k.subs === false ? '' : `<p class="sub sub-${k.style}">${subHtml('Aperçu de vos sous-titres', k.style)}</p>`}</div><div style="display:flex;flex-direction:column;gap:10px;max-width:36ch">${flowSubsCheck()}<p class="mut" style="margin:0;font-size:14px;line-height:1.5">${k.subs === false ? 'Vos vidéos seront livrées sans sous-titres.' : 'En blanc, texte simple sans effet, identiques pour toutes vos vidéos.'}</p></div></div></section>`;
     }
@@ -2505,9 +2505,9 @@ function flowSubmit() { if (bkNoSession()) { toast('Ouvrez le lien d’accès en
 // Sous-titres : bloc de validation (remplace le bouton d'enregistrement local quand le back-end est actif).
 function bkSubsCta(cs) {
   const noSession = bkNoSession();
-  return `<div class="row between"><div><b>Commander la vidéo sous-titrée</b><p class="small muted" style="margin-top:2px">${cs.length ? `Vos sous-titres en ${LANGS[SUB.lang].toLowerCase()} sont incrustés par nos serveurs` : 'Sans fichier de transcription, la vidéo est transcrite automatiquement, puis sous-titrée'}, avec le logo de votre entreprise. Vous recevez la vidéo et les fichiers .srt et .vtt dans « Mes commandes ».</p></div>
+  return `<div class="row between"><div><b>Commander la vidéo sous-titrée</b><p class="small muted" style="margin-top:2px">${cs.length ? `Vos sous-titres en ${LANGS[SUB.lang].toLowerCase()} sont incrustés par nos serveurs` : 'Sans fichier de transcription, la vidéo est transcrite automatiquement, puis sous-titrée'}, avec votre écran d'ouverture et l'écran de fin OpenMedias. Vous recevez la vidéo et les fichiers .srt et .vtt dans « Mes commandes ».</p></div>
     <button class="btn btn-primary" data-a="bk-subs" ${SUB.file && !BK.submitting && !noSession ? '' : 'disabled'}>${(SUB.lang === 'fr' ? canStFr(SUB.name) : unlocked('st-lang')) ? I('check') : I('lock')}${BK.submitting ? 'Envoi en cours…' : 'Valider ma commande'}</button></div>
-    ${noSession ? `<p class="small" style="color:var(--warn)">Pour commander, ouvrez le lien d'accès à votre espace envoyé par l'équipe OpenMedias : il relie la commande au logo de votre entreprise.</p>` : ''}
+    ${noSession ? `<p class="small" style="color:var(--warn)">Pour commander, ouvrez le lien d'accès à votre espace envoyé par l'équipe OpenMedias : il relie la commande à l'habillage de votre entreprise.</p>` : ''}
     <p class="small muted" id="bk-prog" aria-live="polite">${esc(BK.prog)}</p>`;
 }
 async function bkSubmitSubtitles() {
@@ -3488,7 +3488,7 @@ function osLivraison(c, id) {
     <div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:10px">
       <span class="os-dot ${o.status === 'ready' ? 'ok' : 'prep'}" style="align-self:flex-start;font-weight:600;background:#fff;border:1px solid var(--os-line);border-radius:50px;padding:7px 12px"><i aria-hidden="true"></i>${o.status === 'ready' ? (n > 1 ? 'Prêtes' : 'Prête') : esc(o.statusLabel || 'En préparation')}</span>
       <h1 class="t">${o.status === 'ready' ? what : 'Votre commande est en préparation'}</h1>
-      <span class="mut">Tirées de ${esc((o.options && o.options.videoTitle) || 'votre émission')} · avec le logo de l'émission et celui de ${esc(c.name)}</span></div>
+      <span class="mut">Tirées de ${esc((o.options && o.options.videoTitle) || 'votre émission')} · avec l'écran d'ouverture de ${esc(c.name)}</span></div>
       ${n > 1 ? `<a class="os-cta" href="${esc(OpenStudio.zipUrl(id))}">Tout télécharger (.zip)</a>` : ''}</div>
     <div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
       <div style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px">${o.status !== 'ready' ? bkOrderCard(o) : !f || f === 'loading' ? `<div class="os-empty">Chargement de vos fichiers…</div>` : f.err ? `<div class="os-empty">Fichiers inaccessibles : ${esc(f.err)} <button class="os-link" data-a="bk-files" data-arg="${id}">Réessayer</button></div>`
