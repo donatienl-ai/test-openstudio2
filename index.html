@@ -1499,8 +1499,15 @@ html,body{overflow-x:clip}
 /* Vignettes de « Mes vidéos » : la largeur vient de la colonne de la grille, jamais du format
    (.r169 / .r11 / .r916 fixent une largeur pour l'aperçu du parcours de création, pas pour les cartes) */
 .os-clip .box,.os-clip .prep{width:100%;max-width:100%}
-/* une vidéo horizontale prend deux colonnes quand la grille en a au moins deux (lisible, sans déborder) */
-@media (min-width:520px){.os-grid>.os-clip:has(>.box.r169){grid-column:span 2}}
+/* Cadre unique : toutes les vignettes ont la même taille (9:16), quel que soit le format de la vidéo.
+   La vidéo est entière et centrée sur fond bleu nuit ; l'étiquette indique son vrai format.
+   Résultat : colonnes, titres et boutons alignés sur chaque ligne. */
+.os-clip .box,.os-clip .box.r169,.os-clip .box.r11{aspect-ratio:9/16;background:#24244A}
+.os-clip video{object-fit:contain;background:transparent}
+.os-clip .fmt{position:absolute;top:8px;right:8px;z-index:1;font-size:12px;font-weight:600;line-height:1;color:#fff;background:rgba(255,255,255,.16);padding:4px 7px;border-radius:999px;pointer-events:none}
+/* Pied de carte : boutons alignés en bas, même si les titres font une ou trois lignes */
+.os-grid>.os-clip{height:100%}
+.os-grid>.os-clip .foot{flex:1;justify-content:space-between}
 /* Grilles : une colonne ne réclame jamais plus que la place disponible */
 :where(.os-grid,.liv-grid,.grid,.g2,.g3,.g4,.vgrid,.accgrid,.offer-grid,.kit-grid,.soc-kpis,.mt-grid,.mt-offers,.bl-3,.os-fmt3,.pub-layout,#mgrid)>*{min-width:0}
 .os-launch .os-ph{min-width:0;flex-wrap:wrap}
@@ -3013,7 +3020,7 @@ function osClipTitle(kd, x, i) {
   return generic ? (kd === 'teaser' ? 'Teaser' : `Capsule ${i + 1}`) : t;
 }
 function osClipCard(x) {
-  return `<article class="os-clip"><div class="box ${osFmtCls(x.fmt)}">${x.dur ? `<span class="dur">${x.dur}</span>` : ''}<video src="${esc(vsrc(x.url))}" controls playsinline preload="metadata"></video></div>
+  return `<article class="os-clip"><div class="box ${osFmtCls(x.fmt)}">${x.dur ? `<span class="dur">${x.dur}</span>` : ''}${x.fmt !== '9:16' ? `<span class="fmt">${osFmtName(x.fmt)}</span>` : ''}<video src="${esc(vsrc(x.url))}" controls playsinline preload="metadata"></video></div>
     <div class="foot"><div style="min-width:0"><b>${esc(x.title)}</b><small>${esc(x.meta)}</small></div><div class="soc-foot"><a class="os-iconbtn" href="${esc(x.dl)}" download="${esc(x.name || '')}" aria-label="Télécharger ${esc(x.title)}" title="Télécharger">${DL_SVG}</a>${x.id && socEnabled() ? `<button type="button" class="soc-pubbtn" data-a="soc-open" data-arg="${esc(x.id)}">${SOC_PUB_SVG}Publier</button>` : ''}</div></div></article>`;
 }
 function osPrepCard(o) {
