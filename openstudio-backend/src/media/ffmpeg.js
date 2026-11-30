@@ -235,7 +235,7 @@ async function hasAudio(input) {
  * Ouverture : logo sur la première image floutée, couleurs d'origine (ni assombrie ni fondu au noir).
  * Fin : fondu vers un fond uni (bleu nuit OpenMedias) avec le logo de fin, sans fondu au noir.
  */
-function buildBumperGraph({ width, height, mainSec, introSec, outroSec, fadeSec, logoWidthRatio, logoHeightRatio = 0.25, fps = 30, audio, outroColor = '#24244A' }) {
+function buildBumperGraph({ width, height, mainSec, introSec, outroSec, fadeSec, logoWidthRatio, logoHeightRatio = 0.25, introFull = false, mainFilter = '', fps = 30, audio, outroColor = '#24244A' }) {
   const W = width - (width % 2);
   const H = height - (height % 2);
   // Logo centré : largeur rapportée au petit côté de l'image, hauteur plafonnée (vidéos horizontales)
@@ -248,10 +248,12 @@ function buildBumperGraph({ width, height, mainSec, introSec, outroSec, fadeSec,
   const xfade2 = (introSec + mainSec - 2 * fadeSec).toFixed(3);
   const total = introSec + mainSec + outroSec - 2 * fadeSec;
   const parts = [
-    `[0:v]${norm}[main]`,
+    // mainFilter : traitement de la vidéo elle-même (ex. sous-titres incrustés), dans le même encodage
+    `[0:v]${mainFilter ? `${mainFilter},` : ''}${norm}[main]`,
     // Première image fournie en PNG bouclé (et non extraite ici avec loop=-1, qui bloquait ffmpeg 7.0.2 dès le départ)
     `[1:v]scale=${W}:${H},boxblur=${blur}:2,trim=duration=${introSec},${norm}[ibg]`,
-    `[2:v]scale=${lw}:${lh}:force_original_aspect_ratio=decrease,format=rgba[ilogo]`,
+    // Visuel plein écran (fond transparent) : ramené à la taille de l'image sans déformation ; sinon logo centré
+    introFull ? `[2:v]scale=${W}:${H}:force_original_aspect_ratio=decrease,format=rgba[ilogo]` : `[2:v]scale=${lw}:${lh}:force_original_aspect_ratio=decrease,format=rgba[ilogo]`,
     `[ibg][ilogo]overlay=x=(W-w)/2:y=(H-h)/2:eof_action=repeat:shortest=1,format=yuv420p[intro]`,
     `color=c=${color}:s=${W}x${H}:r=${fps}:d=${outroSec},${norm}[obg]`,
     `[3:v]scale=${lw}:${lh}:force_original_aspect_ratio=decrease,format=rgba[ologo]`,
@@ -272,10 +274,11 @@ function buildBumperGraph({ width, height, mainSec, introSec, outroSec, fadeSec,
  * Ajoute l'ouverture (logo de l'entreprise sur l'image floutée de la vidéo) et la fin (logo OpenMedias
  * blanc sur le bleu nuit OpenMedias), enchaînées en fondu. La vidéo garde sa durée : l'ensemble dure introSec + vidéo + outroSec - 2 × fondu.
  */
-async function addBumpers({ input, output, introLogo, outroLogo, introSec = 2, outroSec = 2, fadeSec = 0.5, logoWidthRatio = 0.4, outroColor }) {
+async function addBumpers({ input, output, introLogo, outroLogo, introSec = 2, outroSec = 2, fadeSec = 0.5, logoWidthRatio = 0.4, outroColor, introFull = false, subtitles = null }) {
+  const mainFilter = subtitles ? `subtitles=filename=${q(subtitles.srtPath)}:fontsdir=${q(FONTS_DIR)}:force_style=${q(subtitles.forceStyle)}` : '';
   const [size, mainSec, audio] = await Promise.all([probeVideoSize(input), probeDurationSec(input), hasAudio(input)]);
   if (!size || !mainSec) throw new Error('Vidéo illisible : habillage impossible');
-  const g = buildBumperGraph({ width: size.width, height: size.height, mainSec: Math.max(fadeSec * 2 + 0.1, mainSec - 0.05), introSec, outroSec, fadeSec, logoWidthRatio, audio, outroColor });
+  const g = buildBumperGraph({ width: size.width, height: size.height, mainSec: Math.max(fadeSec * 2 + 0.1, mainSec - 0.05), introSec, outroSec, fadeSec, logoWidthRatio, audio, outroColor, introFull, mainFilter });
   // Première image de la vidéo, en PNG : fond flouté de l'ouverture
   const first = `${output}.premiere-image.png`;
   const fr = await run(['-hide_banner', '-y', '-i', input, '-frames:v', '1', first], { timeoutMs: 120_000 });

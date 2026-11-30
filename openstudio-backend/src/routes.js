@@ -142,7 +142,7 @@ router.get('/me', wrap(async (req, res) => {
   res.json({
     client: {
       id: client.id, name: client.name, company: client.company, email: client.email, sector: client.sector || null,
-      hasLogo: Boolean(client.logo_key), packageLabel: client.package_label || null,
+      hasLogo: Boolean(client.logo_key || client.opening_v_key || client.opening_h_key), packageLabel: client.package_label || null,
       firstSeenAt: client.first_seen_at || null, broadcastDate: client.broadcast_date || null,
       // null : pas encore répondu → l'espace client pose la question (fenêtre à la première connexion)
       marketing: client.marketing_optin === undefined ? null : client.marketing_optin,
@@ -335,11 +335,12 @@ router.post('/orders/:id/validate', wrap(async (req, res) => {
     }
     normalized = normalizeOptions(order.type, order.options, mapping, context);
 
-    const needsLogo = order.type === 'capsules' || (order.type === 'subtitles' && mapping.logos.onSubtitledVideo);
+    // Interview sous-titrée : ni écran d'ouverture ni logo, sauf si les logos en coin sont réactivés
+    const needsLogo = order.type === 'capsules' || (order.type === 'subtitles' && mapping.logos.overlay && mapping.logos.onSubtitledVideo);
     if (needsLogo) {
       const client = order.client_id ? await clients.get(order.client_id) : null;
-      if (!normalized.clientLogoKey && !client?.logo_key) {
-        throw new ValidationError("Le logo de votre entreprise est nécessaire : contactez l'équipe OpenStudio");
+      if (!normalized.clientLogoKey && !client?.logo_key && !client?.opening_v_key && !client?.opening_h_key) {
+        throw new ValidationError("L'écran d'ouverture de vos vidéos (logo de votre entreprise) n'est pas encore prêt : contactez l'équipe OpenStudio");
       }
     }
     if (order.type === 'subtitles') {

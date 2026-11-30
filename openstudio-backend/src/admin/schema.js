@@ -218,4 +218,7 @@ ALTER TABLE montage_requests ADD COLUMN IF NOT EXISTS production_updated_at TIME
 ALTER TABLE montage_requests ADD COLUMN IF NOT EXISTS production_by TEXT;
 -- Logo du média propre à un client : rattaché à l'émission pour laquelle il a été déposé
 ALTER TABLE clients ADD COLUMN IF NOT EXISTS media_logo_programme_id TEXT;
+-- Visuels plein écran d'ouverture (déposés par l'équipe) : vertical (capsules, teaser) et horizontal (interview sous-titrée)
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS opening_v_key TEXT;
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS opening_h_key TEXT;
 `;

@@ -170,16 +170,19 @@ module.exports = {
     // Logos aussi sur la vidéo sous-titrée (page Sous-titres) : logo de l'entreprise obligatoire,
     // logo du média ajouté si le client indique de quel programme vient la vidéo (programmeId).
     onSubtitledVideo: true,
+    // Logos incrustés dans un coin pendant toute la vidéo : remplacés par l'écran d'ouverture (visuel plein
+    // écran déposé dans la fiche client, bloc « Habillage »). Remettre à true pour revenir aux logos en coin.
+    overlay: false,
   },
   // Habillage des capsules et du teaser : ouverture sur le logo de l'entreprise (image floutée de la vidéo,
   // couleurs d'origine), puis fondu final vers le logo OpenMedias blanc sur le bleu nuit OpenMedias.
   bumpers: {
     enabled: true,
-    kinds: ['capsules', 'teaser'],
+    kinds: ['capsules', 'teaser'], // pas d'habillage sur l'interview sous-titrée
     introSec: 2,
     outroSec: 2,
     fadeSec: 0.5,
-    logoWidthRatio: 0.4, // largeur du logo centré / largeur de la vidéo
+    logoWidthRatio: 0.4, // sans visuel d'ouverture : largeur du logo centré (part du petit côté de l'image)
     outroColor: '#24244A', // bleu nuit OpenMedias (bandeau d'openmedias.fr)
   },
 };
