@@ -19,8 +19,8 @@ const { firstName } = require('./accessDay');
 const nb = (n) => Number(n).toLocaleString('fr-FR').replace(/\s/g, ' ');
 const shortDate = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
 const B = (s) => `<b style="font-weight:600;color:${C.navy}">${s}</b>`;
-const hello = (v) => { const f = firstName(v.name); return f ? `Bonjour ${esc(f)}` : 'Bonjour'; };
-const helloText = (v) => { const f = firstName(v.name); return f ? `Bonjour ${f},` : 'Bonjour,'; };
+const hello = (v) => { const f = firstName(v.name, v.company); return f ? `Bonjour ${esc(f)}` : 'Bonjour'; };
+const helloText = (v) => { const f = firstName(v.name, v.company); return f ? `Bonjour ${f},` : 'Bonjour,'; };
 /** « dans Smart Impact sur BFM Business » */
 function where(v, html = true) {
   const p = v.programme, m = v.media;
@@ -243,7 +243,7 @@ function relanceConnexion2(v) {
 
 /** Cas 1 · avis à J+30 (connecté et vidéo créée). */
 function avisVideo(v) {
-  const f = firstName(v.name);
+  const f = firstName(v.name, v.company);
   const subject = f ? `Donnez-nous votre avis, ${f} !` : 'Donnez-nous votre avis !';
   const html = wrap(subject, 'Un clic suffit pour nous dire ce que vous pensez d’OpenStudio.', 'OpenStudio · Votre avis', [
     hero('Votre expérience OpenStudio', 'Donnez-nous votre avis !', `${hello(v)}, vous avez créé vos premières vidéos à partir de votre passage ${where(v)}. Nous aimerions savoir ce que vous en pensez.`),

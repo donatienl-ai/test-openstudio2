@@ -205,7 +205,7 @@ function accessEmail(client, link, code, creditsUntil = null, extra = {}) {
   const today = broadcast === parisParts().day;
   const prices = extra.prices || { capsules: 300, teaser: 300, subtitlesPer5Min: 300 };
   const m = require('../emails/accessDay').accessDayEmail({
-    name: client.name, code, link, today, broadcastDay: broadcast || null,
+    name: client.name, company: client.company, code, link, today, broadcastDay: broadcast || null,
     programme: extra.programme || null, media: extra.media || null,
     credits: extra.credits != null ? extra.credits : 1000, creditsUntil, prices,
   });
@@ -268,7 +268,7 @@ async function broadcastInfo(clientId) {
  */
 function forgotCodeEmail(client, link, code, { byTeam = false } = {}) {
   const text = [
-    client.name ? `Bonjour ${client.name},` : 'Bonjour,',
+    require('../emails/firstName').salutation(client.name, client.company),
     '',
     byTeam
       ? `Voici votre code d’accès à votre espace OpenStudio${client.company ? ` (${client.company})` : ''}.`

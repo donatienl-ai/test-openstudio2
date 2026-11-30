@@ -42,7 +42,7 @@ test.after(async () => {
 });
 
 test('e-mail « code oublié » : le code, le lien de connexion, rien d’autre', () => {
-  const m = access.forgotCodeEmail({ id: 'x', name: 'Claire', company: 'Ecoval', email: 'c@e.test' }, 'https://site/?code=OM-AAAA-BB', 'OM-AAAA-BB');
+  const m = access.forgotCodeEmail({ id: 'x', name: 'Claire Dumas', company: 'Ecoval', email: 'c@e.test' }, 'https://site/?code=OM-AAAA-BB', 'OM-AAAA-BB');
   assert.equal(m.subject, 'Votre code d’accès OpenStudio');
   assert.match(m.text, /Votre code d’accès : OM-AAAA-BB/);
   assert.match(m.text, /https:\/\/site\/\?code=OM-AAAA-BB/);
