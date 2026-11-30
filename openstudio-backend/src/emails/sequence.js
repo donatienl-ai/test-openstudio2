@@ -11,6 +11,9 @@
  *  - Commande · confirmation                                             → commandeConfirmee
  *  - Commande · avis à J+30                                              → avisCommande
  *
+ * Jours d'envoi : une relance qui tombe un samedi ou un dimanche part le lundi (businessDays.relanceDay).
+ * Les e-mails qui répondent à une action du client (confirmation de commande, code oublié…) partent tout de suite.
+ *
  * Mise en page en tableaux et styles en ligne (voir layout.js).
  */
 const { layout, button, esc, asset, C, FONT, TITLE_FONT } = require('./layout');

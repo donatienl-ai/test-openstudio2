@@ -8,23 +8,15 @@
  * (admin/client-access.js) ; une diffusion incomplète déclenche une alerte à l'équipe :
  *   - avant : à J-2, avancé au vendredi si J-2 tombe un week-end (J-3 pour un lundi, J-4 pour un mardi) ;
  *   - le jour J, si elle est toujours incomplète.
+ * Toutes les alertes partent un jour ouvré, à partir de 8 h (heure de Paris) : jamais le week-end ni la nuit.
  * Quand tout est en ordre, rien n'est envoyé à l'équipe.
  */
 
-function addDays(iso, n) {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
+const { addDays, isWeekend, previousBusinessDay } = require('./businessDays');
 
 /** Jour de l'alerte avant diffusion : J-2, ou le vendredi précédent si J-2 tombe un samedi ou un dimanche. */
 function alertDayFor(dateDiffusion) {
-  let day = addDays(dateDiffusion, -2);
-  for (;;) {
-    const wd = new Date(`${day}T12:00:00Z`).getUTCDay(); // 0 = dimanche, 6 = samedi
-    if (wd !== 0 && wd !== 6) return day;
-    day = addDays(day, -1);
-  }
+  return previousBusinessDay(addDays(dateDiffusion, -2));
 }
 
 /** Ce qui manque à une diffusion active : ['vidéo', 'e-mail du client']. */
@@ -81,9 +73,10 @@ function planAlerts(diffusions, { today, hour, sendHour = 8 }) {
     if (d.state !== 'active' || !d.dateDiffusion || d.accessRevokedAt) continue;
     const missing = missingOf(d);
     if (!missing.length) continue; // tout est en ordre : rien à signaler
+    if (isWeekend(today) || hour < sendHour) continue; // B2B : en semaine, à partir de 8 h
     if (d.dateDiffusion > today) {
       if (!d.alertBeforeOn && today >= alertDayFor(d.dateDiffusion)) before.push({ ...d, missing });
-    } else if (d.dateDiffusion === today && hour >= sendHour && d.alertDayJOn !== today) {
+    } else if (d.dateDiffusion === today && d.alertDayJOn !== today) {
       dayJ.push({ ...d, missing });
     }
   }
