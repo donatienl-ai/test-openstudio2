@@ -47,6 +47,8 @@ function publicClient(c) {
       at: c.marketing_optin_at || null,
       source: c.marketing_optin_source || null,
     },
+    // Compte de test (OPUSCLIP_LIVE_CLIENTS) : la question marketing peut être reposée pour la revoir
+    testAccount: config.opus.liveClients.includes(String(c.id)),
     access: access.accessStatus(c),
   };
 }
@@ -397,6 +399,18 @@ router.get('/admin/clients/:id/payments/:paymentId/invoice', requireTeam, wrap(a
 /* ------------------------------------------------------------------ Lien d'accès */
 
 /** « Envoyer le code au client » : e-mail du code d'accès (pas l'envoi 1, qui part le jour de la diffusion). */
+/** Compte de test seulement : efface la réponse marketing, la fenêtre des offres s'affichera à sa prochaine visite. */
+router.post('/admin/clients/:id/marketing/reset', requireTeam, wrap(async (req, res) => {
+  const c = await clients.get(req.params.id);
+  if (!c) return res.status(404).json({ error: 'Client introuvable' });
+  if (!config.opus.liveClients.includes(String(c.id))) {
+    return res.status(403).json({ error: 'Réservé aux comptes de test : la réponse d’un vrai client ne se modifie pas ici.' });
+  }
+  await db.query('UPDATE clients SET marketing_optin = NULL, marketing_optin_at = NULL, marketing_optin_source = NULL WHERE id = $1', [c.id]);
+  await audit.record(req, 'marketing_reinitialise', { targetType: 'client', targetId: c.id, detail: {} });
+  res.json({ client: await fresh(c.id) });
+}));
+
 router.post('/admin/clients/:id/access/send', requireTeam, wrap(async (req, res) => {
   const c = await clients.get(req.params.id);
   if (!c) return res.status(404).json({ error: 'Client introuvable' });

@@ -581,6 +581,7 @@
     acces_retabli: 'Accès rétabli',
     acces_coupe: 'Accès coupé',
     marketing_reponse: 'Réponse sur les campagnes marketing',
+    marketing_reinitialise: 'Question marketing reposée (compte test)',
     credits_ajustes: 'Crédits ajustés',
     bareme_credits_modifie: 'Tarifs modifiés',
     tarifs_stripe_synchronises: 'Tarifs synchronisés avec Stripe',
@@ -1091,7 +1092,9 @@
     var detail = m.optin === null || m.optin === undefined
       ? 'La question lui sera posée dans son espace, à sa première connexion.'
       : 'Réponse donnée le ' + fmtDate(m.at) + (m.source ? ' (' + m.source.toLowerCase() + ')' : '') + '.';
-    return '<div class="sub"><h3>Campagnes marketing</h3><p>' + answer + '</p><p class="small muted">' + esc(detail) + '</p></div>';
+    var reset = c.testAccount && (m.optin === true || m.optin === false)
+      ? '<div class="btns left"><button class="btn small secondary" type="button" data-a="marketing-reset"' + (S.busy ? ' disabled' : '') + '>Reposer la question</button><span class="small muted">Compte test : la fenêtre des offres s’affichera à la prochaine visite de son espace.</span></div>' : '';
+    return '<div class="sub"><h3>Campagnes marketing</h3><p>' + answer + '</p><p class="small muted">' + esc(detail) + '</p>' + reset + '</div>';
   }
 
   function pageClientDetail() {
@@ -1687,6 +1690,12 @@
       }));
     },
     'toggle-retired': function () { S.showRetired = !S.showRetired; render(); },
+    'marketing-reset': function () {
+      var c = S.client.client;
+      withBusy(api('POST', '/admin/clients/' + encodeURIComponent(c.id) + '/marketing/reset').then(function (d) {
+        S.client.client = d.client; toast('Question reposée : la fenêtre s’affichera dans son espace');
+      }));
+    },
     'logo-remove': function (kind) {
       var c = S.client.client;
       var visual = kind.indexOf('opening') === 0;
