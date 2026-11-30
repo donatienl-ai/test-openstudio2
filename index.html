@@ -373,7 +373,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface-2) 55%,transparent)
 .bk-bar i{position:absolute;inset:0 auto 0 0;background:var(--onair);transition:width .6s}
 .bk-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:bkshine 1.6s linear infinite}
 @keyframes bkshine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-.bk-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.bk-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:16px}
 .bk-file{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface-2);display:flex;flex-direction:column}
 .bk-file video{width:100%;aspect-ratio:9/16;object-fit:contain;background:#000;display:block}
 .bk-file video.r169{aspect-ratio:16/9}.bk-file video.r11{aspect-ratio:1/1}
@@ -418,14 +418,14 @@ tbody tr:hover td{background:color-mix(in srgb,var(--surface-2) 55%,transparent)
 .foot-site a{margin:0 8px}
 details summary{cursor:pointer;font-weight:600}
 .vgrid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:26px}.accgrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}@media (max-width:980px){.vgrid,.accgrid{grid-template-columns:1fr}}
-.vis-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;align-items:start}
+.vis-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:16px;align-items:start}
 .vis-card{border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);overflow:hidden}
 .vis-prev{background:#0A0A2A;line-height:0}
 .vis-prev svg{width:100%;height:auto;display:block}
 .vis-hist{display:flex;gap:12px;flex-wrap:wrap}
 .vis-mini{width:120px;padding:0;border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden;background:none;line-height:0}
 .vis-mini svg{width:100%;height:auto;display:block}
-.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:12px}
 .ph{margin:0;border:1.5px solid var(--line);border-radius:var(--r-m);overflow:hidden;background:var(--surface)}
 .ph.on{border-color:var(--ink)}
 .ph-img{aspect-ratio:3/2;line-height:0}
@@ -474,7 +474,7 @@ details summary{cursor:pointer;font-weight:600}
 .tframe .t-jingle{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:5;background:#000}
 .tframe video.t-main{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
 .tframe video.t-bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.shot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+.shot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:8px;margin-top:8px}
 .shot{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:var(--r-s);padding:6px;background:var(--surface-2)}
 .shot img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;display:block}
 .shot .select{padding:5px 6px;font-size:13px}
@@ -526,7 +526,7 @@ details summary{cursor:pointer;font-weight:600}
 .create-card:hover{border-color:#3B3BFA;transform:translateY(-2px)}
 .create-card b{font-size:20px}
 .create-ico{width:46px;height:46px;border-radius:14px;background:rgba(59,59,250,.18);display:grid;place-items:center;color:#9C9CFF}
-.offer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.offer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px}
 .offer{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface)}
 .offer h3{font-size:18px}
 .offer.compact{padding:18px}
@@ -538,7 +538,7 @@ details summary{cursor:pointer;font-weight:600}
 .offer-price{font-size:18px;letter-spacing:-.01em}
 .upsell{margin-top:28px;border:1px solid rgba(59,59,250,.45);background:rgba(59,59,250,.08);border-radius:var(--r-l);padding:16px 18px}
 .upsell-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
-.upsell-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.upsell-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
 .upsell-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:10px 12px}
 .upsell-item b{display:block;font-size:14px}
 .order-total{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;padding:14px 16px;border-radius:var(--r-m);background:var(--surface-2)}
@@ -546,15 +546,15 @@ details summary{cursor:pointer;font-weight:600}
 .free-box{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 20px}
 .free-box .tag .icon{width:13px;height:13px}
 .create-card .tag .icon{width:12px;height:12px}
-.locked{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:22px;align-items:start}
+.locked{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(min(300px,100%),1fr);gap:22px;align-items:start}
 @media (max-width:980px){.locked{grid-template-columns:1fr}}
 .locked-preview{filter:blur(3px) saturate(.8);opacity:.55;pointer-events:none;user-select:none;max-height:640px;overflow:hidden;border-radius:var(--r-l)}
 .locked-card{display:flex;flex-direction:column;gap:12px;padding:26px;border:1px solid rgba(59,59,250,.5);background:var(--surface);border-radius:var(--r-l);position:sticky;top:90px}
-.unlock-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.unlock-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin-top:14px}
 .unlock{display:flex;gap:10px;align-items:center;text-align:left;border:1px dashed var(--line-strong);background:transparent;color:inherit;border-radius:var(--r-m);padding:12px 14px}
 .unlock:hover{border-color:#3B3BFA}
 .unlock b{display:block;font-size:14px}
-.unlock-admin{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.unlock-admin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
 .warn-c{color:var(--warn);font-weight:700}
 .test-banner{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px dashed var(--line-strong);border-radius:var(--r-l);padding:16px 18px;margin-bottom:22px;background:var(--surface)}
 input[type=range]{width:100%;accent-color:var(--ink)}
@@ -700,7 +700,7 @@ em,i:not([class]){font-style:normal}
 .hero-badge{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;font-size:13px;font-weight:600;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:7px 13px}
 .hero-badge i{width:8px;height:8px;border-radius:50%;background:#5BE3A0}
 .hero-badge.wait i{background:transparent;border:1.5px solid #F2B654}
-.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px}
 .choice{font:inherit;text-align:left;color:#fff;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:112px;cursor:pointer}
 .choice:hover{border-color:rgba(255,255,255,.4)}
 .choice[aria-pressed="true"]{background:rgba(59,59,249,.28);border-color:#8080FF}
@@ -735,7 +735,7 @@ em,i:not([class]){font-style:normal}
 @media (max-width:980px){.flow-aside{position:static}}
 .flow-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px}
 .flow-card h2{font-family:Inter,sans-serif;font-size:18px;font-weight:600;letter-spacing:0;text-transform:none}
-.opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
 .opt{font:inherit;color:var(--text);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line)}
 .opt:hover{border-color:var(--line-strong)}
 .opt[aria-pressed="true"]{background:var(--onair-soft);border:2px solid var(--ink);padding:15.5px}
@@ -857,7 +857,7 @@ em,i:not([class]){font-style:normal}
 .os-aside .os-cta{width:100%;padding:16px 24px}
 .os-aside .note{font-size:13px;color:var(--os-mut);line-height:1.5;text-align:center}
 .os-aside hr{border:0;height:1px;background:var(--os-line);margin:0}
-.os-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.os-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:14px}
 .os-opt{font:inherit;color:var(--os-navy);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:12px;background:#fff;border:2px solid var(--os-line)}
 .os-opt[aria-pressed="true"]{background:var(--os-tint);border-color:var(--os-blue)}
 .os-opt .shape{height:110px;display:flex;align-items:flex-end}
@@ -933,7 +933,7 @@ em,i:not([class]){font-style:normal}
 .os-hero h1{margin:0;font-family:Garet,Outfit,Inter,sans-serif;font-weight:800;font-size:42px;line-height:1.1;letter-spacing:-.01em}
 .os-hero h1 span,.os-launch h1 span{color:#9C9CFF;display:block}
 .os-hero p{margin:0;font-size:17px;line-height:1.5;color:rgba(255,255,255,.8);max-width:520px}
-.os-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.os-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px}
 .os-choice{font:inherit;text-align:left;cursor:pointer;color:#fff;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:112px}
 .os-choice[aria-pressed="true"]{background:rgba(59,59,249,.28);border-color:#8080FF}
 .os-choice .t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:ui-monospace,"JetBrains Mono",Menlo,monospace;font-size:12px;color:rgba(255,255,255,.75)}
@@ -964,7 +964,7 @@ em,i:not([class]){font-style:normal}
 .os-clip .foot{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .os-clip .foot b{font-size:14px;font-weight:600;display:block}
 .os-clip .foot small{font-size:12px;color:var(--os-mut)}
-.os-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.os-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:18px}
 .os-vcard{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--os-line);border-radius:12px;padding:12px}
 .os-vcard .stage{height:240px;border-radius:8px;background:var(--os-bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .os-vcard .stage video{aspect-ratio:9/16;object-fit:cover;max-height:216px;max-width:100%;border-radius:6px;background:#000}
@@ -1283,7 +1283,7 @@ em,i:not([class]){font-style:normal}
 .soc-pvh>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .soc-th{flex:none;width:44px;height:44px;border-radius:10px;background:var(--os-tint);color:var(--os-blue);display:grid;place-items:center;font-weight:800}
 .soc-tbl{display:flex;flex-direction:column}
-.soc-tr{display:grid;grid-template-columns:minmax(120px,1.4fr) repeat(4,minmax(60px,1fr)) minmax(100px,auto);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--os-line);font-size:14px;font-variant-numeric:tabular-nums}
+.soc-tr{display:grid;grid-template-columns:minmax(120px,1.4fr) repeat(4,minmax(min(60px,100%),1fr)) minmax(100px,auto);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--os-line);font-size:14px;font-variant-numeric:tabular-nums}
 .soc-thd{border-top:0;font-size:12px;color:var(--os-mut);padding-top:0}
 .soc-nw{display:inline-flex;align-items:center;gap:8px}
 .soc-nw .soc-i{width:22px;height:22px;cursor:default}.soc-nw .soc-i svg{width:16px;height:16px}
@@ -1433,7 +1433,7 @@ em,i:not([class]){font-style:normal}
 }
 
 /* Commande prête : grille ; sur mobile les capsules verticales côte à côte */
-.liv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.liv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:20px}
 /* Vidéo horizontale (interview sous-titrée…) : carte sur toute la largeur, la vidéo ne dépasse plus */
 .liv-grid.liv-wide{grid-template-columns:minmax(0,1fr)}
 .liv-card{min-width:0}.liv-card .stage{display:block!important;min-width:0;width:100%;align-self:stretch}.liv-card .stage video{display:block;max-width:100%}
@@ -1478,6 +1478,98 @@ em,i:not([class]){font-style:normal}
   .os-recap .os-row .v{flex:1 1 0;min-width:0}
   .os-recap .os-row button{flex:none;font-size:13px}
 }
+
+/* =====================================================================================
+   RÈGLES D'AFFICHAGE — garde-fous responsive (à garder en fin de feuille de style)
+   Objectif : quel que soit l'écran (320 px à 1920 px et plus, tactile ou souris, zoom 200 %),
+   R1 la page ne défile jamais horizontalement ;
+   R2 aucun élément ne sort de l'écran ni de son conteneur ;
+   R3 aucun élément ne se superpose à un autre ;
+   R4 aucun texte n'est coupé : les mots longs passent à la ligne, une coupure volontaire (…) a toujours une infobulle ;
+   R5 aucun texte sous 12 px ;
+   R6 aucun bouton n'est recouvert (pastille flottante, barre collante, fenêtre) ;
+   R7 cibles cliquables : 24 px minimum partout, 44 px sur écran tactile.
+   Contrôle automatique : docs/AFFICHAGE.md (audit Playwright, 9 largeurs × toutes les pages).
+   ===================================================================================== */
+
+/* R1 — filet de sécurité : jamais de défilement horizontal de la page (sans casser position:sticky) */
+html,body{overflow-x:clip}
+/* R2 — médias et éléments remplacés : jamais plus larges que leur conteneur */
+:where(img,video,svg,canvas,iframe,embed,object){max-width:100%}
+/* Vignettes de « Mes vidéos » : la largeur vient de la colonne de la grille, jamais du format
+   (.r169 / .r11 / .r916 fixent une largeur pour l'aperçu du parcours de création, pas pour les cartes) */
+.os-clip .box,.os-clip .prep{width:100%;max-width:100%}
+/* une vidéo horizontale prend deux colonnes quand la grille en a au moins deux (lisible, sans déborder) */
+@media (min-width:520px){.os-grid>.os-clip:has(>.box.r169){grid-column:span 2}}
+/* Grilles : une colonne ne réclame jamais plus que la place disponible */
+:where(.os-grid,.liv-grid,.grid,.g2,.g3,.g4,.vgrid,.accgrid,.offer-grid,.kit-grid,.soc-kpis,.mt-grid,.mt-offers,.bl-3,.os-fmt3,.pub-layout,#mgrid)>*{min-width:0}
+.os-launch .os-ph{min-width:0;flex-wrap:wrap}
+.os-launch .os-ph .phb{width:min(96px,calc((100% - 24px) / 3))}
+
+/* R4 — textes longs (titres de vidéos, noms d'entreprise, e-mails) : retour à la ligne plutôt que débordement */
+body{overflow-wrap:break-word}
+:where(h1,h2,h3,h4,dd,dt,figcaption,td,th,.os-clip .foot b,.os-clip .foot small,.vc-foot span,.os-tr>span,.os-tr span,.liv-card>div:nth-child(2) span,.crm-name b,.offer h3,.os-empty,.who)
+  {overflow-wrap:anywhere}
+.soc-kpi b{font-size:clamp(20px,2.2vw,26px);overflow-wrap:anywhere}
+.os-fmt3 .os-opt b{overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:420px){.os-fmt3{grid-template-columns:1fr}.os-fmt3 .os-opt{flex-direction:row;align-items:center;gap:12px}.os-fmt3 .os-opt .shape{height:40px;flex:none}}
+
+/* R5 — 12 px minimum pour tout texte */
+.os-clip .dur,.lower3 .l1,.offer-badge,.crm-k,.crm-note,.frame .cap-txt{font-size:12px}
+@media (max-width:640px){.offer-badge{font-size:12px}.offer-foot .btn{font-size:12px}}
+@media (max-width:760px){
+  .crm-k{font-size:12px}.crm-note{font-size:12px}.crm-name small,.crm-price small{font-size:12px}
+  .liv-side .liv-card>div:nth-child(2) .mut{font-size:12px!important}
+  .liv-side .vc-dl,.liv-side .vc-pub,.liv-side .soc-pubbtn{font-size:12.5px}
+}
+
+/* R6 — la pastille « Préparation en cours » ne masque jamais un bouton */
+.bk-pill{max-width:calc(100vw - 24px);box-sizing:border-box}
+.bk-pill .t{min-width:0}
+.bk-pill .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+#root:has(>.bk-pill){padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.mb-lock .bk-pill,#root:has(.overlay) .bk-pill{display:none}
+/* Fenêtres : jamais plus hautes que l'écran, leurs boutons passent à la ligne au lieu de déborder */
+.modal{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto}
+.modal-f{flex-wrap:wrap}
+.modal-f .os-cta,.soc-foot2 .os-cta{white-space:normal;text-align:center;line-height:1.25;height:auto;min-height:48px}
+
+/* R3 — icônes réseaux : côte à côte, plus empilées (des cibles qui se chevauchent provoquent des erreurs de clic) */
+.soc-dock{gap:6px;padding-left:0;flex-wrap:wrap}
+.soc-dock .soc-i{margin-left:0;box-shadow:none}
+
+/* R7 — tailles de cible : 24 px minimum partout */
+:where(button,[role=button],select,summary,a.btn,a.os-pillbtn,a.os-iconbtn,a.vc-dl,a.os-cta){min-height:24px}
+:where(.os-link,.os-back,.os-tint button,.mb-out,.os-acc){min-height:24px;display:inline-flex;align-items:center}
+.soc-tip button,.soc-share .soc-tip button{min-width:24px;min-height:24px;display:inline-grid;place-items:center}
+input[type=checkbox],input[type=radio]{min-width:20px;min-height:20px}
+.os-check{min-height:24px}.os-check input{width:22px;height:22px}
+/* liens isolés (menus, pieds de page, « Tout voir ») : 24 px de haut ; les liens dans une phrase restent en ligne */
+:where(a[href]){min-height:24px}
+:where(nav a[href],.foot-site a[href],.os-help a[href],.upsell-head a[href]){display:inline-flex;align-items:center}
+/* Petits écrans : un libellé de bouton passe à la ligne plutôt que de sortir de l'écran */
+@media (max-width:420px){.btn{white-space:normal;text-align:center;height:auto;min-height:44px}.acc-code-v{flex-wrap:wrap}}
+
+/* R7 — sur écran tactile (doigt) ou largeur de téléphone : 44 px minimum pour tout ce qui se touche */
+@media (pointer:coarse),(any-pointer:coarse),(max-width:760px){
+  :where(button,[role=button],select,summary,a.btn,a.os-pillbtn,a.os-iconbtn,a.vc-dl,a.os-cta,.chip,.soc-chip,.os-chips button,.os-chipsel button){min-height:44px}
+  :where(.os-link,.os-back,.os-tint button,.mb-out,.os-acc,.os-cr,.who,.mb .brand,.os-bandnav .brand,.os-bandnav nav a,.protobar button,.foot-site a){min-height:44px;display:inline-flex;align-items:center}
+  .os-iconbtn,.soc-tip button,.soc-share .soc-tip button{min-width:44px;min-height:44px}
+  .soc-share .soc-i,.soc-dock .soc-i{width:44px;height:44px}
+  .soc-pubbtn,.vc-dl,.vc-pub{height:44px}
+  .os-choice{min-height:44px}
+  .liv-side .vc-dl,.liv-side .vc-pub,.liv-side .soc-pubbtn{height:44px}
+  .soc-chip,.soc-chips .soc-chip{height:44px;min-height:44px}
+  .os-chipsel button,.soc-foot2 .soc-ghost{min-height:44px}
+  input[type=checkbox],input[type=radio]{min-width:24px;min-height:24px}
+}
+/* Trois capsules côte à côte seulement s'il reste de la place pour des boutons utilisables */
+@media (max-width:479px){.liv-grid.liv-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Cartes compactes : l'astuce « Nouveau » prend trop de place dans une colonne étroite */
+@media (max-width:760px){.liv-side .soc-tip{display:none}}
+
+/* Accessibilité du mouvement */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -2363,7 +2455,7 @@ function bkCapsulesPage(c) {
   } else if (n === 2) {
     const ill = { capsules: '<i style="width:38px;height:68px"></i><i style="width:38px;height:68px;background:#48406E"></i><i style="width:38px;height:68px;background:#384868"></i>', teaser: '<i style="width:46px;height:82px"></i>', subtitles: '<i style="width:150px;height:84px"></i>' };
     main = `<section class="os-card" aria-labelledby="q-type"><div><h2 id="q-type">Que voulez-vous en faire ?</h2><div class="sub">Chaque vidéo s'ouvre sur votre écran d'ouverture et se termine sur l'écran OpenMedias.</div></div>
-      <div class="os-opts" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${Object.entries(FLOW_KINDS).map(([id, x]) => `<button type="button" class="os-opt" data-a="bk-kind" data-arg="${id}" aria-pressed="${kd === id}" style="gap:14px"><span class="ill" aria-hidden="true">${ill[id]}</span><span class="mono">${esc(x.tag)}</span><b style="font-size:16px">${esc(x.label)}</b><span class="d" style="font-size:14px;line-height:1.45">${esc(x.desc)}</span>${osLive() ? crTag(crCostTxt(id, v)) : ''}</button>`).join('')}</div>
+      <div class="os-opts" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">${Object.entries(FLOW_KINDS).map(([id, x]) => `<button type="button" class="os-opt" data-a="bk-kind" data-arg="${id}" aria-pressed="${kd === id}" style="gap:14px"><span class="ill" aria-hidden="true">${ill[id]}</span><span class="mono">${esc(x.tag)}</span><b style="font-size:16px">${esc(x.label)}</b><span class="d" style="font-size:14px;line-height:1.45">${esc(x.desc)}</span>${osLive() ? crTag(crCostTxt(id, v)) : ''}</button>`).join('')}</div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px 18px;border-radius:12px;background:var(--os-bg)"><span style="font-size:14px;line-height:1.5"><b style="font-weight:600">Envie d'un montage fait main ?</b> Nos monteurs réalisent votre vidéo de A à Z.</span><button class="os-link" style="font-family:Garet,Outfit,Inter,sans-serif;font-weight:800;font-size:12px;letter-spacing:.06em;text-decoration:none;text-transform:uppercase" data-a="mt-open">Confier ma vidéo à un monteur ↗</button></div></section>`;
   } else if (n === 3) {
     if (kd === 'subtitles') {
@@ -2648,7 +2740,7 @@ function scene(v) {
   return `<svg class="scene" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${a}" stop-opacity=".75"/></linearGradient></defs><rect width="160" height="90" fill="url(#${g})"/>${fig}</svg>`;
 }
 function thumb(v) {
-  return `<div class="thumb">${scene(v)}${v.duration ? `<span class="dur num">${tc(v.duration)}</span>` : ''}<div class="lower3"><span class="l1">${esc(v.media)}</span><span class="l2">${esc(v.title)}</span></div></div>`;
+  return `<div class="thumb">${scene(v)}${v.duration ? `<span class="dur num">${tc(v.duration)}</span>` : ''}<div class="lower3"><span class="l1">${esc(v.media)}</span><span class="l2" title="${esc(v.title)}">${esc(v.title)}</span></div></div>`;
 }
 const netBadge = (n, cls = '') => `<span class="net net-${n} ${cls}" aria-hidden="true">${NETS[n].short}</span>`;
 
@@ -3253,7 +3345,7 @@ function mobBar(c, active) {
   if (!open) return bar;
   return bar + `<div class="mb-dr" id="mb-dr" role="dialog" aria-modal="true" aria-label="Menu">
     <nav class="mb-nav" aria-label="Navigation principale">${items.map(([k, l, n]) => `<a href="#" data-a="nav" data-arg="${k}" class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''}><span>${l}</span>${n ? `<span class="n">${n}</span>` : ''}</a>`).join('')}<a href="mailto:contact@openmedias.fr"><span>Aide</span></a></nav>
-    <button type="button" class="mb-acc${active === 'access' ? ' on' : ''}" data-a="nav" data-arg="access"><span class="av" aria-hidden="true">${esc(osInitials(c.contact || c.name))}</span><span class="t"><b>Mon compte</b><span>${esc(c.name)} · informations personnelles</span></span><span aria-hidden="true">›</span></button>
+    <button type="button" class="mb-acc${active === 'access' ? ' on' : ''}" data-a="nav" data-arg="access"><span class="av" aria-hidden="true">${esc(osInitials(c.contact || c.name))}</span><span class="t"><b>Mon compte</b><span title="${esc(c.name)}">${esc(c.name)} · informations personnelles</span></span><span aria-hidden="true">›</span></button>
     <button class="os-cta mb-cta" data-a="nav" data-arg="capsules">Créer une vidéo ↗</button>
     <button type="button" class="mb-out" data-a="logout">Se déconnecter</button>
   </div>`;
@@ -3344,7 +3436,7 @@ function osHome(c) {
 function osEmissions(c) {
   const vids = osPkgVideos(); const clips = osClips().slice(0, 5);
   const today = new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
-  const cols = 'grid-template-columns:130px minmax(0,1fr) 100px 170px 300px';
+  const cols = 'grid-template-columns:130px minmax(min(240px,100%),1fr) 100px 170px 300px';
   const rows = vids.map(v => `<div class="os-tr" style="${cols}">
       <span class="mono" style="font-size:13px;line-height:1.5">${v.date ? `${osShort(v.date).replace('/', '.')}<br>${v.date.getFullYear()}` : '—'}</span>
       <div style="display:flex;gap:14px;align-items:center;min-width:0"><div style="width:96px;flex:none">${thumb(v)}</div><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-weight:600">${esc([v.media, v.title].filter(Boolean).join(' — '))}</span><span class="mut" style="font-size:13px">Vidéo de votre package</span></div></div>
@@ -3354,16 +3446,16 @@ function osEmissions(c) {
   return `<header class="os-head"><div style="display:flex;flex-direction:column;gap:6px"><span class="kick">${today} — ${esc(c.name)}</span><h1>Vos passages à l'antenne</h1></div>
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${crPill()}<button class="os-cta" data-a="nav" data-arg="capsules">Créer une vidéo ↗</button></div></header>
     ${osLive() && BK.videos ? `<section aria-labelledby="mavideo" style="display:flex;flex-direction:column;gap:14px"><h2 id="mavideo" class="os-h2">${vids.length > 1 ? 'Vos émissions' : 'Votre émission'}</h2>
-      ${vids.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px">${vids.map(v => `<figure style="margin:0;display:flex;flex-direction:column;gap:8px">${bkPlayer(v)}<figcaption style="font-size:14px"><b>${esc(bkLabel(v, ' — '))}</b>${v.date ? `<span class="mut"> · diffusée le ${fmtD(v.date)}</span>` : ''}</figcaption></figure>`).join('')}</div>` : bkSoonBanner()}</section>` : ''}
+      ${vids.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:20px">${vids.map(v => `<figure style="margin:0;display:flex;flex-direction:column;gap:8px">${bkPlayer(v)}<figcaption style="font-size:14px"><b>${esc(bkLabel(v, ' — '))}</b>${v.date ? `<span class="mut"> · diffusée le ${fmtD(v.date)}</span>` : ''}</figcaption></figure>`).join('')}</div>` : bkSoonBanner()}</section>` : ''}
     <section aria-labelledby="grille" style="display:flex;flex-direction:column;gap:14px">
       <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline"><h2 id="grille" class="os-h2">Grille de vos émissions</h2><span class="mut" style="font-size:13px">${vids.length ? `${vids.length} émission${vids.length > 1 ? 's' : ''} dans votre package` : ''}</span></div>
       ${!osLive() ? `<div class="os-empty">Ouvrez le lien d'accès envoyé par l'équipe OpenMedias pour retrouver vos émissions.</div>` : BK.loading || !BK.videos ? `<div class="os-empty">Chargement de vos émissions…</div>` : BK.err ? `<div class="os-empty">${esc(BK.err)}</div>`
-        : vids.length ? `<div class="os-tbl em"><div style="min-width:760px"><div class="os-tr h" style="${cols}"><span>Diffusion</span><span>Émission</span><span>Durée</span><span>État du rush</span><span></span></div>${rows}</div></div>`
+        : vids.length ? `<div class="os-tbl em"><div style="min-width:1040px"><div class="os-tr h" style="${cols}"><span>Diffusion</span><span>Émission</span><span>Durée</span><span>État du rush</span><span></span></div>${rows}</div></div>`
         : `<div class="os-empty">Aucune émission dans votre package pour le moment.</div>`}
     </section>
     <section aria-labelledby="sorties" style="display:flex;flex-direction:column;gap:14px">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="sorties" class="os-h2">Dernières sorties</h2><a href="#" data-a="nav" data-arg="medias" style="font-size:13px">Toutes mes créations</a></div>
-      ${clips.length ? `<div class="os-grid" style="grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:20px">${clips.map(osClipCard).join('')}</div>` : `<div class="os-empty">Vos vidéos terminées apparaîtront ici.</div>`}
+      ${clips.length ? `<div class="os-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(168px,100%),1fr));gap:20px">${clips.map(osClipCard).join('')}</div>` : `<div class="os-empty">Vos vidéos terminées apparaîtront ici.</div>`}
     </section>`;
 }
 /* ---------- Mes vidéos ---------- */
@@ -3378,11 +3470,11 @@ function osVideos(c) {
       <div class="vc-foot"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600">${esc(x.title)}</span><span class="mut" style="font-size:13px">${esc(osFmtName(x.fmt))}${x.dur ? ' · ' + x.dur : ''}</span></div><div class="soc-foot"><a class="os-iconbtn" href="${esc(x.dl)}" download="${esc(x.name || '')}" aria-label="Télécharger ${esc(x.title)}" title="Télécharger">${DL_SVG}</a>${x.id && socEnabled() ? `<button type="button" class="soc-pubbtn" data-a="soc-open" data-arg="${esc(x.id)}">${SOC_PUB_SVG}Publier</button>` : ''}</div></div></article>`;
   const prepCards = !ff ? prep.map(o => `<article class="os-vcard"><div class="stage" style="border:1.5px dashed #A9A8B8;background:transparent;flex-direction:column;gap:8px;text-align:center;padding:16px;box-sizing:border-box"><span class="mono mut" style="font-size:12px">EN PRÉPARATION</span><span class="mut" style="font-size:13px;line-height:1.4">Une pastille vous prévient dès qu’elles sont prêtes</span></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">${esc(osTypeLabel(o))}</span><button class="os-link" style="font-size:13px;align-self:flex-start" data-a="order-track" data-arg="${o.id}">Suivre la commande</button></div></article>`) : [];
   const secs = Object.values(groups).map(g => `<section style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 class="os-h2">${esc(osTypeLabel(g.o))} · ${esc((g.o.options && g.o.options.videoTitle) || '')} · ${osDate(g.o.createdAt)}</h2>${g.list.length > 1 ? `<a href="${esc(OpenStudio.zipUrl(g.o.id))}" style="font-size:13px">Tout télécharger (.zip)</a>` : ''}</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px">${g.list.map(card).join('')}</div></section>`);
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:16px">${g.list.map(card).join('')}</div></section>`);
   return `<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
       <div class="os-filters"><label class="visually-hidden" for="vf-em">Émission</label><select id="vf-em" class="os-sel" data-in="vf-em"><option value="">Toutes les émissions</option>${titles.map(t => `<option ${fe === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
       <label class="visually-hidden" for="vf-fmt">Format</label><select id="vf-fmt" class="os-sel" data-in="vf-fmt"><option value="">Tous les formats</option>${[['capsules', 'Capsules'], ['teaser', 'Teasers'], ['subtitles', 'Interviews sous-titrées']].map(([v, l]) => `<option value="${v}" ${ff === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
-    ${prepCards.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px">${prepCards.join('')}</div>` : ''}
+    ${prepCards.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:16px">${prepCards.join('')}</div>` : ''}
     ${secs.join('') || (prepCards.length ? '' : `<div class="os-empty"><b style="color:var(--os-navy)">${osLive() ? 'Aucune vidéo pour le moment' : 'Aucun espace relié'}</b><span>${osLive() ? 'Vos capsules, teasers et interviews sous-titrées apparaîtront ici.' : "Ouvrez le lien d'accès envoyé par l'équipe OpenMedias."}</span><button class="os-cta" data-a="nav" data-arg="capsules">Créer une vidéo ↗</button></div>`)}`;
 }
 /* ---------- Commandes ---------- */
@@ -3858,7 +3950,7 @@ function pPublications(c) {
     res = `<div class="panel"><div class="row between" style="margin-bottom:6px"><div><h2>3 variantes par réseau</h2><p class="small muted" style="margin-top:4px">À partir de « ${esc(sourceInfo(p.source).title)} », ton ${p.tone}.${p.mode === 'demo' ? ' Textes d’exemple : la rédaction par IA fonctionne dans la version publiée du prototype.' : p.mode === 'fail' ? ' La rédaction IA n’a pas abouti, voici des textes d’exemple. Réessayez dans un instant.' : ' Rédigé par l’IA, relisez avant de publier.'}</p></div><button class="btn btn-ghost btn-sm" data-a="pub-run">${I('refresh')}Proposer d'autres variantes</button></div>
     <div class="tabs" role="tablist">${nets.map(n => `<button role="tab" aria-selected="${n === act}" data-a="pub-tab" data-arg="${n}">${netBadge(n)}${NETS[n].name}</button>`).join('')}</div>
     <p class="small muted" style="margin-bottom:12px">Longueur conseillée sur ${NETS[act].name} : ${NETS[act].ideal}.</p>
-    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(290px,1fr))">${p.results[act].map((post, i) => postCard(c, act, post, i)).join('')}</div></div>`;
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr))">${p.results[act].map((post, i) => postCard(c, act, post, i)).join('')}</div></div>`;
   }
   return `<div class="page-head"><div><h1>Publications</h1><p>L'IA rédige vos posts LinkedIn, Instagram, Facebook, TikTok et X à partir de vos contenus. Relisez, ajustez, publiez.</p></div></div>
   ${upsellTip(['pack-com', 'traduction'], 'Pour aller plus loin')}
@@ -4023,7 +4115,7 @@ function mediaOf(srcId) {
 const mediaReady = m => !!(m.logoLight || m.logoDark) || !m.logoAllowed;
 function capMarks(m) {
   const c = client() || CLIENTS[0]; const lg = m.logoAllowed && (m.logoLight || m.logoDark);
-  return `${c.logo ? `<span class="cap-cl"><img src="${c.logo}" alt="${esc(c.name)}"></span>` : `<span class="cap-cl cap-txt">${esc(c.name)}</span>`}${lg ? `<span class="cap-md"><img src="${lg}" alt="${esc(m.name)}"></span>` : `<span class="cap-md cap-txt">${esc(m.name)}</span>`}`;
+  return `${c.logo ? `<span class="cap-cl"><img src="${c.logo}" alt="${esc(c.name)}"></span>` : `<span class="cap-cl cap-txt" title="${esc(c.name)}">${esc(c.name)}</span>`}${lg ? `<span class="cap-md"><img src="${lg}" alt="${esc(m.name)}"></span>` : `<span class="cap-md cap-txt" title="${esc(m.name)}">${esc(m.name)}</span>`}`;
 }
 function mediaPill(m) {
   const lg = m.logoAllowed && (m.logoLight || m.logoDark);
@@ -4067,7 +4159,7 @@ function aMedia(m) {
         <div class="row between" style="flex-wrap:nowrap"><div><b style="font-size:14px">Logo autorisé sur les contenus</b><div class="small muted">Désactivé : seul le nom du média apparaît, en texte.</div></div><button class="toggle" role="switch" aria-checked="${m.logoAllowed}" aria-label="Logo autorisé" data-a="m-toggle" data-arg="logoAllowed"></button></div>
       </div>
       <div class="panel stack" style="gap:16px"><h3>Charte graphique</h3>
-        <div class="grid" style="gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${colorField('bg', 'Couleur de fond')}${colorField('accent', "Couleur d'accent")}${colorField('text', 'Couleur du texte')}</div>
+        <div class="grid" style="gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))">${colorField('bg', 'Couleur de fond')}${colorField('accent', "Couleur d'accent")}${colorField('text', 'Couleur du texte')}</div>
         <div class="field"><label for="m-mention">Mention accompagnant le logo</label><select class="select" id="m-mention" data-in="m-f" data-arg="mention">${MENTIONS.map(x => `<option ${m.mention === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
         <div class="row between" style="flex-wrap:nowrap"><div><b style="font-size:14px">Afficher le logo OpenMedias</b><div class="small muted">Petit logo en bas à droite des visuels.</div></div><button class="toggle" role="switch" aria-checked="${m.showOM}" aria-label="Logo OpenMedias" data-a="m-toggle" data-arg="showOM"></button></div>
       </div>
