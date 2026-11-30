@@ -1606,6 +1606,34 @@ input[type=checkbox],input[type=radio]{min-width:20px;min-height:20px}
 /* Cartes compactes : l'astuce « Nouveau » prend trop de place dans une colonne étroite */
 @media (max-width:760px){.liv-side .soc-tip{display:none}}
 
+
+/* En-tête compact (burger) dès que la navigation bureau passerait sur deux lignes — voir navFit() */
+html.nav-compact .mb{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50;box-sizing:border-box;height:calc(60px + env(safe-area-inset-top,0px));margin-top:calc(-1 * env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 16px 0;background:#24244A;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+html.nav-compact .mb .brand{margin-right:auto;font-family:Garet,Outfit,Inter,sans-serif;font-weight:800;font-size:18px;letter-spacing:.02em;color:#fff;background:none;border:0;padding:0;cursor:pointer}
+html.nav-compact .mb .os-cr{padding:7px 12px 7px 9px;font-size:13px;gap:6px}
+html.nav-compact .mb .os-cr b{font-size:14px}
+html.nav-compact .mb-burger{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+html.nav-compact .mb-burger[aria-expanded="true"]{background:#fff;color:#24244A;border-color:#fff}
+html.nav-compact .os-bandnav,html.nav-compact .os-top{display:none!important}
+html.nav-compact body.mb-lock{overflow:hidden}
+html.nav-compact .mb-dr{display:flex;flex-direction:column;gap:clamp(10px,2vh,16px);position:fixed;left:0;right:0;bottom:0;top:calc(60px + env(safe-area-inset-top,0px));z-index:49;box-sizing:border-box;padding:6px 20px calc(16px + env(safe-area-inset-bottom,0px));background:#24244A;color:#fff;overflow-y:auto;overscroll-behavior:contain;animation:mbIn .18s ease-out}
+html.nav-compact .mb-nav{display:flex;flex-direction:column}
+html.nav-compact .mb-nav a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:clamp(9px,1.55vh,14px) 2px;border-bottom:1px solid rgba(255,255,255,.1);color:#fff;text-decoration:none;font-size:clamp(16px,2.1vh,18px);font-weight:600}
+html.nav-compact .mb-nav a.on{color:#9C9CFF}
+html.nav-compact .mb-nav a .n{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;color:rgba(255,255,255,.6)}
+html.nav-compact .mb-acc{display:flex;align-items:center;gap:12px;width:100%;margin-top:auto;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font:inherit;text-align:left;cursor:pointer}
+html.nav-compact .mb-acc.on{border-color:#9C9CFF}
+html.nav-compact .mb-acc .av{flex:none;width:40px;height:40px;border-radius:50%;background:#3B3BF9;display:grid;place-items:center;font-weight:700;font-size:14px}
+html.nav-compact .mb-acc .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+html.nav-compact .mb-acc .t b{font-size:15px}
+html.nav-compact .mb-acc .t span{font-size:13px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.nav-compact .mb-acc>span:last-child{font-size:22px;color:rgba(255,255,255,.6)}
+html.nav-compact .mb-cta{width:100%;justify-content:center;flex:none}
+html.nav-compact .mb-out{align-self:center;background:none;border:0;color:rgba(255,255,255,.7);font:inherit;font-size:14px;text-decoration:underline;padding:4px 8px;cursor:pointer}
+@keyframes mbIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* Le nom d'entreprise ne fait jamais déborder l'en-tête : coupé proprement, nom complet au survol */
+.os-bandnav .who{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
+.os-acc span{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Accessibilité du mouvement */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
@@ -2804,8 +2832,27 @@ function render() {
   document.body.classList.toggle('mb-lock', !!(S.mbOpen && S.view === 'client'));
   playing.forEach(p => { const v = root.querySelector(`video[data-vid="${CSS.escape(p.id)}"]`); if (!v) return; const go = () => { try { v.currentTime = p.t; if (!p.paused) v.play().catch(() => {}); } catch (e) {} }; if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true }); });
   after();
+  navFit();
   if (S.keepScroll) { window.scrollTo(0, scrollY); S.keepScroll = false; }
 }
+/* En-tête : dès que la navigation « bureau » ne tient plus sur une ligne (écran étroit, nom d'entreprise long,
+   zoom, police plus grande), elle laisse la place à la barre avec menu burger. Mesure faite sans la classe,
+   dans la même image : aucun clignotement. */
+function navFit() {
+  const de = document.documentElement;
+  de.classList.remove('nav-compact');
+  if (S.view !== 'client' || window.innerWidth <= 760) return;
+  const wraps = [...document.querySelectorAll('.os-bandnav,.os-top>div')].some(h => {
+    if (!h.offsetParent) return false;
+    const rs = [...h.querySelectorAll(':scope > *, :scope nav > *, :scope .l > *, :scope > div > *')].map(x => x.getBoundingClientRect()).filter(r => r.width && r.height);
+    if (rs.length < 2) return false;
+    const minB = Math.min(...rs.map(r => r.bottom));
+    return rs.some(r => r.top >= minB - 1);
+  });
+  de.classList.toggle('nav-compact', wraps);
+}
+{ let raf = 0; window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(navFit); }); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(navFit);
 function go(view, page, arg, fromHist) {
   S.mbOpen = false;
   S.view = view; if (page) S.page = page; S.arg = arg ?? null;
@@ -3447,7 +3494,7 @@ function osTopShell(c, tab, body) {
   const tabs = [['capsules', 'Créer'], ['emissions', 'Mes émissions'], ['medias', 'Mes créations'], ['performances', 'Performances']];
   return `<div class="os os-page">${mobBar(c, tab === 'capsules' ? '' : tab)}<header class="os-top"><div><div class="l"><button class="brand" data-a="nav" data-arg="dashboard">OPENSTUDIO</button>
     <nav class="os-tabs" aria-label="Navigation principale">${tabs.map(([k, l]) => `<a href="#" data-a="nav" data-arg="${k}" class="${tab === k ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav></div>
-    <div style="display:flex;gap:12px;align-items:center">${crPill()}<button class="os-acc" data-a="nav" data-arg="access"><span>${esc(c.name)}</span><b aria-hidden="true">${esc(osInitials(c.contact || c.name))}</b></button></div></div></header>
+    <div style="display:flex;gap:12px;align-items:center">${crPill()}<button class="os-acc" data-a="nav" data-arg="access" title="${esc(c.name)}"><span>${esc(c.name)}</span><b aria-hidden="true">${esc(osInitials(c.contact || c.name))}</b></button></div></div></header>
     ${body}</div>`;
 }
 function viewClient() {
@@ -3503,7 +3550,7 @@ function osHome(c) {
   const lib = (f === 'all' || f === 'prep' ? prep.map(osPrepCard) : []).concat(shown.map(osClipCard));
   return `<div class="os" style="background:#fff">${mobBar(c, 'dashboard')}<section class="os-band" aria-labelledby="accroche"><div>
     <div class="os-bandnav"><button class="brand" data-a="nav" data-arg="dashboard">OPENSTUDIO</button>
-      <nav aria-label="Navigation principale"><a href="#" data-a="nav" data-arg="emissions">Mes émissions</a><a href="#" data-a="nav" data-arg="medias">Mes créations</a><a href="mailto:contact@openmedias.fr">Aide</a>${crPill('dk')}<button class="who" data-a="nav" data-arg="access">${esc(c.name)}</button></nav></div>
+      <nav aria-label="Navigation principale"><a href="#" data-a="nav" data-arg="emissions">Mes émissions</a><a href="#" data-a="nav" data-arg="medias">Mes créations</a><a href="mailto:contact@openmedias.fr">Aide</a>${crPill('dk')}<button class="who" data-a="nav" data-arg="access" title="${esc(c.name)}">${esc(c.name)}</button></nav></div>
     <div class="os-hero"><div class="txt">
       ${hv ? `<span class="os-badge"><i aria-hidden="true"></i>${hv.media ? `Votre interview ${esc(hv.media)} est prête` : 'Votre interview est prête'}</span>` : `<span class="os-badge wait"><i aria-hidden="true"></i>${BK.loading ? 'Chargement de vos émissions…' : 'Votre vidéo sera bientôt disponible'}</span>`}
       <h1 id="accroche">Vous êtes passés à la télé.<span>Faites-le savoir.</span></h1>
