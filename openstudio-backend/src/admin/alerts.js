@@ -12,7 +12,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const env = (name) => String(process.env[name] || '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => EMAIL.test(s));
 const TYPES = {
-  diffusions: { label: 'Diffusions incomplètes', description: 'Vidéo ou e-mail du client manquant : récapitulatif à J-2 (vendredi si week-end) et le jour de la diffusion.', fallback: () => env('TEAM_ALERT_EMAIL') },
+  diffusions: { label: 'Diffusions incomplètes', description: 'Vidéo ou e-mail du client manquant : récapitulatif à J-2 (vendredi si week-end) et le jour de la diffusion, à partir de 8 h, jamais le week-end.', fallback: () => env('TEAM_ALERT_EMAIL') },
   compta: { label: 'Montage payé (compta)', description: 'À chaque montage sur mesure payé : prestation, montants HT et TTC, client, facture.', fallback: () => (env('ACCOUNTING_EMAIL').length ? env('ACCOUNTING_EMAIL') : env('TEAM_ALERT_EMAIL')) },
   erreurs: { label: 'Commande en erreur', description: 'Quand une création automatique (capsules, teaser, sous-titres) échoue : le client a été remboursé, la commande est à relancer.', fallback: () => env('TEAM_ALERT_EMAIL') },
 };

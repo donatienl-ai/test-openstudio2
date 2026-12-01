@@ -82,3 +82,13 @@ test('texte de l’alerte : client, émission, élément manquant, lien vers le 
     Module._load = orig;
   }
 });
+
+test('alertes : jamais le week-end ni avant 8 h (B2B)', () => {
+  const lun = d({ id: 'lun', dateDiffusion: '2026-12-07', videoId: null });
+  // vendredi 4 décembre : 7 h → rien, 8 h → alerte pour la diffusion du lundi
+  assert.deepEqual(st.planAlerts([lun], { today: '2026-12-04', hour: 7 }).before, []);
+  assert.deepEqual(st.planAlerts([lun], { today: '2026-12-04', hour: 8 }).before.map((x) => x.id), ['lun']);
+  // diffusion ajoutée au planning pendant le week-end : rien samedi ni dimanche
+  assert.deepEqual(st.planAlerts([lun], { today: '2026-12-05', hour: 10 }).before, []);
+  assert.deepEqual(st.planAlerts([lun], { today: '2026-12-06', hour: 10 }).before, []);
+});
