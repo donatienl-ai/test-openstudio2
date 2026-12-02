@@ -792,7 +792,7 @@
     var out = '';
     if (!st.planning) out += '<div class="warn mb"><b>Lecture du planning pas encore branchée.</b> Renseignez PLANNING_EXPORT_URL et PLANNING_EXPORT_KEY sur le serveur : les diffusions du dashboard apparaîtront ici automatiquement.</div>';
     else if (last && !last.ok) out += '<div class="error mb">Dernière lecture du planning en échec : ' + esc(last.error) + '</div>';
-    if (!st.drive) out += '<div class="note mb"><b>Google Drive pas encore branché.</b> En attendant, déposez les vidéos depuis la fiche du client : elles sont reconnues ici si leur date de diffusion est la même.</div>';
+    // Google Drive abandonné : les vidéos se déposent à la main depuis la fiche du client (pas de message « non branché »).
     if (st.redirectTo) out += '<div class="note mb"><b>Mode test :</b> les codes d’accès et les alertes partent vers ' + esc(st.redirectTo) + ', pas vers les clients.</div>';
     else if (st.mailProblem) out += '<div class="warn mb"><b>Aucun e-mail ne partira.</b> ' + esc(st.mailProblem) + '</div>';
     return out;
