@@ -77,12 +77,26 @@ test('livraison « Capsules » (15 s) : 3 capsules, les mieux classées, nommée
   assert.ok(delivered.every((d) => d.storageKey.startsWith('commandes/abcdef12-0000-4000-8000-000000000000/')));
 });
 
-test('livraison « Teaser » : une seule vidéo de 15 s, la mieux classée, nommée « teaser »', async () => {
-  await pipeline.finalize(orderFor({ kind: 'teaser', duration: '30 s' }));
+test('livraison « Teaser » : une seule vidéo de 60 s, la mieux classée, nommée « teaser »', async () => {
+  // Teaser : un seul format, 60 s (vidéos modèles) ; OpusClip propose ici deux extraits assez longs
+  const clip62 = path.join(tmp, 'clip62.mp4');
+  execFileSync(ffmpegPath, ['-y', '-f', 'lavfi', '-i', 'testsrc2=size=180x320:rate=10:duration=62', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=62', '-shortest', '-pix_fmt', 'yuv420p', '-c:a', 'aac', clip62], { stdio: 'ignore' });
+  const before = { clips: opus.getExportableClips, fetch: global.fetch };
+  opus.getExportableClips = async () => [
+    { id: 't1', title: 'Moment long 1', score: 40, uriForExport: 'https://clips.example/t1.mp4', durationMs: 62000 },
+    { id: 't2', title: 'Moment long 2', score: 80, uriForExport: 'https://clips.example/t2.mp4', durationMs: 61500 },
+    { id: 'c3', title: 'Moment 3', score: 90, uriForExport: 'https://clips.example/c3.mp4', durationMs: 15480 }, // trop court
+  ];
+  global.fetch = async () => new Response(fs.readFileSync(clip62), { status: 200 });
+  try {
+    await pipeline.finalize(orderFor({ kind: 'teaser', duration: '30 s' }));
+  } finally {
+    opus.getExportableClips = before.clips; global.fetch = before.fetch;
+  }
   assert.equal(status, 'ready');
-  assert.deepEqual(delivered.map((d) => d.fileName), ['bfm-business_teaser_15s_9x16.mp4']);
-  assert.equal(delivered[0].title, 'Moment 3');
-  assert.ok(Math.abs(delivered[0].durationMs - 15000) <= 100, `${delivered[0].durationMs} ms`);
+  assert.deepEqual(delivered.map((d) => d.fileName), ['bfm-business_teaser_60s_9x16.mp4']);
+  assert.equal(delivered[0].title, 'Moment long 2');
+  assert.ok(Math.abs(delivered[0].durationMs - 60000) <= 100, `${delivered[0].durationMs} ms`);
 });
 
 test('livraison « Capsules » 30 s : seuls les extraits assez longs, coupés à 30 s exactement', async () => {
@@ -93,7 +107,7 @@ test('livraison « Capsules » 30 s : seuls les extraits assez longs, coupés à
 });
 
 test('livraison : aucun extrait assez long → erreur explicite, rien de livré', async () => {
-  await assert.rejects(pipeline.finalize(orderFor({ kind: 'capsules', duration: '60 s' })), /Aucun extrait OpusClip d'au moins 57 s/);
+  await assert.rejects(pipeline.finalize(orderFor({ kind: 'capsules', duration: '60 s' })), /Aucun extrait OpusClip d'au moins 60 s/);
   assert.equal(delivered.length, 0);
 });
 

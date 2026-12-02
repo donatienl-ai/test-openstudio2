@@ -23,6 +23,7 @@ module.exports = {
     },
     'bfm-business': {
       title: 'BFM Business',
+      site: 'bfmbusiness.com', // phrase d'appel de fin (modifiable dans le back-office → Émissions)
       logoKey: 'uploads/2026-11-13/862b4d8d-b428-446b-bf5f-717af5fc66a5/logo.png', // « BFM Business Partenaire »
       sourceLang: 'fr',
     },
@@ -35,6 +36,7 @@ module.exports = {
     // Logo à fournir par l'équipe communication : en attendant, les vidéos sortent sans logo d'émission.
     'le-figaro': {
       title: 'Le Figaro',
+      site: 'lefigaro.fr',
       logoKey: null,
       sourceLang: 'fr',
     },
@@ -95,7 +97,7 @@ module.exports = {
 
     maxClips: 3, // nombre de propositions livrées au client (les mieux classées par OpusClip)
     // Teaser : même traitement OpusClip, mais une seule vidéo de 15 s (la mieux classée).
-    teaser: { duration: '15', maxClips: 1 },
+    teaser: { duration: '60', maxClips: 1 }, // un seul format de teaser : 60 s
     model: 'ClipBasic', // "ClipBasic" (talk-shows) ou "ClipAnything"
     genre: 'Auto',
     removeFillerWords: false,
@@ -176,8 +178,19 @@ module.exports = {
   },
   // Habillage des capsules et du teaser : ouverture sur le logo de l'entreprise (image floutée de la vidéo,
   // couleurs d'origine), puis fondu final vers le logo OpenMedias blanc sur le bleu nuit OpenMedias.
-  bumpers: {
+  // Habillage « modèle OpenMedias » des capsules et du teaser (vidéos modèles validées, déc. 2026) :
+  // ouverture = début de la vidéo flouté + logo client, fin = vidéo floutée + logo client + phrase d'appel
+  // (site de l'émission, back-office → Émissions) puis fondu au noir ; logo du média en haut à droite tout du long.
+  // Se superpose à la vidéo : la durée choisie reste exacte. Remplace `bumpers` (écran de fin OpenMedias).
+  habillage: {
     enabled: true,
+    kinds: ['capsules', 'teaser'],
+    introSec: 3.6,
+    outroSec: 4,
+    blackSec: 0.5,
+  },
+  bumpers: {
+    enabled: false, // ancien habillage (image figée + écran de fin bleu nuit), remplacé par `habillage`
     kinds: ['capsules', 'teaser'], // pas d'habillage sur l'interview sous-titrée
     introSec: 2,
     outroSec: 2,
