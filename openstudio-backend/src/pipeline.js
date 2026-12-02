@@ -21,7 +21,7 @@ const branding = require('./media/branding');
 const opus = require('./opusclip/client');
 const { buildProjectPayload, interpretProjectStatus, estimateCredits, shortId, capsuleDelivery } = require('./opusclip/payload');
 const { isLiveOrder, liveTestGuard } = require('./opusclip/mode');
-const { probeDurationSec, probeVideoSize, renderFinal, buildForceStyle, addBumpers } = require('./media/ffmpeg');
+const { probeDurationSec, probeVideoSize, renderFinal, buildForceStyle, addBumpers, addHabillage } = require('./media/ffmpeg');
 const { clipTranscript } = require('./social/transcript');
 const { capsuleTitle } = require('./media/keywords');
 const { mp4DurationSec } = require('./media/mp4duration');
@@ -169,6 +169,15 @@ async function prepareBranding(order, tmp, { requireClientLogo }) {
     horizontal: set.opening.horizontal ? await fetchFile(set.opening.horizontal, 'ouverture-horizontale') : null,
     logo: clientLogo ? await fetchFile(clientLogo, 'logo-client') : null,
   };
+  // Habillage modèle : logo du média (coin, toute la vidéo) et phrase d'appel de fin
+  const media = set.media.key ? await fetchFile(set.media.key, 'logo-media') : null;
+  let broadcastDate = client ? client.broadcast_date : null;
+  if (client && order.options.videoId) {
+    const v = await clients.getVideo(client.id, order.options.videoId).catch(() => null);
+    if (v && v.broadcast_date) broadcastDate = v.broadcast_date;
+  }
+  const progId = set.media.programmeId;
+  const cta = progId ? branding.ctaText((await branding.programmeSites())[progId], broadcastDate) : null;
   if (mapping.logos.overlay) {
     if (clientLogo) logos.push({ path: opening.logo, position: set.company.position, role: 'company' });
     if (set.media.key) logos.push({ path: await fetchFile(set.media.key, 'logo-programme'), position: set.media.position, role: 'media' });
@@ -178,7 +187,7 @@ async function prepareBranding(order, tmp, { requireClientLogo }) {
     // Tests (envoi réel ciblé) : le client de test n'a pas forcément d'habillage ; on livre sans, en le signalant.
     console.warn(`[order ${shortId(order.id)}] ni visuel d'ouverture ni logo client : ouverture sur le logo OpenMedias (mode test uniquement)`);
   } else if (!hasBrand && requireClientLogo) throw new Error("Visuel d'ouverture ou logo de l'entreprise manquant (à ajouter dans la fiche client, bloc Habillage)");
-  return { logos, opening };
+  return { logos, opening, media, cta };
 }
 
 async function finalize(order) {
@@ -227,8 +236,11 @@ function planCapsules(ranked, targetSec, toleranceSec, max) {
   return plan;
 }
 
-/** Durée ajoutée par l'habillage pour ce type de livraison (0 s si pas d'habillage). */
+const habillageOn = (kind) => Boolean(mapping.habillage && mapping.habillage.enabled && mapping.habillage.kinds.includes(kind));
+
+/** Durée ajoutée par l'habillage pour ce type de livraison (0 s : l'habillage modèle se superpose à la vidéo). */
 function habillageSec(kind) {
+  if (habillageOn(kind)) return 0;
   const b = mapping.bumpers;
   return b && b.enabled && b.kinds.includes(kind) ? b.introSec + b.outroSec - 2 * b.fadeSec : 0;
 }
@@ -266,9 +278,22 @@ async function bumperRender({ input, output, brand, tmp, subtitles = null }) {
 }
 
 async function applyBumpers(file, kind, brand, tmp, n) {
+  if (habillageOn(kind)) return applyHabillage(file, brand, tmp, n);
   if (!bumpersOn(kind)) return;
   const out = path.join(tmp, `habille-${n}.mp4`);
   await bumperRender({ input: file, output: out, brand, tmp });
+  fs.renameSync(out, file);
+}
+
+/** Habillage modèle (ouverture et fin floutées, logo client, logo du média, phrase d'appel), sur place. */
+async function applyHabillage(file, brand, tmp, n) {
+  const h = mapping.habillage;
+  const intro = openingFor(brand.opening, await probeVideoSize(file).catch(() => null)) || { path: await openmediasLogo(tmp), full: false };
+  const out = path.join(tmp, `habille-${n}.mp4`);
+  await addHabillage({
+    input: file, output: out, clientImage: intro.path, clientFull: intro.full, mediaLogo: brand.media || null, cta: brand.cta || null,
+    opts: { introSec: h.introSec, outroSec: h.outroSec, blackSec: h.blackSec },
+  });
   fs.renameSync(out, file);
 }
 

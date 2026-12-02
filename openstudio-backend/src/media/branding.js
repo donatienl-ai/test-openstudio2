@@ -14,6 +14,7 @@ const { programmeFor } = require('../drive/rules');
 const DEFAULT_OM_LOGO = path.join(__dirname, '..', '..', 'assets', 'logos', 'openmedias-blanc.png');
 const KEY = 'video_branding';
 const PROG_KEY = 'programme_logos';
+const SITE_KEY = 'programme_sites';
 const POSITIONS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
 async function readSetting(key) {
@@ -95,4 +96,45 @@ async function clientLogos(client, programmeId = null) {
   };
 }
 
-module.exports = { DEFAULT_OM_LOGO, POSITIONS, get, setOpenmediasLogo, programmeLogos, setProgrammeLogo, clientProgrammeId, clientLogos };
+/**
+ * Site où voir l'émission intégrale, par émission (back-office → Émissions), ex. « bfmbusiness.com ».
+ * Sert à la phrase d'appel de fin des capsules et du teaser.
+ */
+async function programmeSites() {
+  const saved = await readSetting(SITE_KEY);
+  const out = {};
+  for (const id of Object.keys(mapping.programmes)) out[id] = saved[id] || mapping.programmes[id].site || null;
+  return out;
+}
+
+/** « https://www.BFMBusiness.com/ » → « bfmbusiness.com » ; null si vide ; false si illisible. */
+function normalizeSite(site) {
+  const s = String(site || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
+  if (!s) return null;
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(\/[\w\-./]*)?$/.test(s) && s.length <= 80 ? s : false;
+}
+
+async function setProgrammeSite(id, site, actor) {
+  if (!mapping.programmes[id]) throw new Error('Émission inconnue');
+  const n = normalizeSite(site);
+  if (n === false) return { error: 'Adresse de site illisible (exemple : bfmbusiness.com).' };
+  const saved = await readSetting(SITE_KEY);
+  if (n) saved[id] = n; else delete saved[id];
+  await writeSetting(SITE_KEY, saved, actor);
+  return { site: n };
+}
+
+/** Jour (AAAA-MM-JJ) à Paris. */
+const parisDay = (d) => new Date(d).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+
+/**
+ * Phrase d'appel de fin : avant la diffusion « Retrouvez prochainement l'émission intégrale sur … »,
+ * à partir du jour de diffusion (ou date inconnue) « Retrouvez la vidéo intégrale sur … ». Sans site : null.
+ */
+function ctaText(site, broadcastDate, now = new Date()) {
+  if (!site) return null;
+  const upcoming = broadcastDate && String(parisDay(broadcastDate)) > String(parisDay(now));
+  return upcoming ? `Retrouvez prochainement l’émission intégrale sur ${site}` : `Retrouvez la vidéo intégrale sur ${site}`;
+}
+
+module.exports = { programmeSites, setProgrammeSite, normalizeSite, ctaText, DEFAULT_OM_LOGO, POSITIONS, get, setOpenmediasLogo, programmeLogos, setProgrammeLogo, clientProgrammeId, clientLogos };

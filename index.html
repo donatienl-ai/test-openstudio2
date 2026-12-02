@@ -2472,12 +2472,12 @@ async function bkUploadVideo(f) {
    sur la vidéo du package (videoId), sans nouvel envoi de fichier. */
 const FLOW_KINDS = {
   capsules: { label: 'Capsules réseaux', short: 'Capsules vidéo', desc: 'Plusieurs extraits courts, choisis parmi les meilleurs moments de votre passage.', tag: '15 à 60 s · plusieurs vidéos', cta: 'Créer mes capsules', ready: 'Vos capsules sont en préparation.' },
-  teaser: { label: 'Teaser', short: 'Teaser', desc: 'Un extrait court et percutant pour annoncer la diffusion ou la relancer.', tag: '15 s', cta: 'Créer mon teaser', ready: 'Votre teaser est en préparation.' },
+  teaser: { label: 'Teaser', short: 'Teaser', desc: 'Un extrait d’une minute pour annoncer la diffusion ou la relancer.', tag: '60 s', cta: 'Créer mon teaser', ready: 'Votre teaser est en préparation.' },
   subtitles: { label: 'Interview sous-titrée', short: 'Interview sous-titrée', desc: 'La version complète de votre passage, lisible sans le son.', tag: 'vidéo complète', cta: 'Sous-titrer mon interview', ready: 'Votre interview sous-titrée est en préparation.' }
 };
 const FLOW_STEPS = ['Émission', 'Type de vidéo', 'Format et durée', 'Récapitulatif'];
 const flowKind = () => FLOW_KINDS[S.cap.flowKind] ? S.cap.flowKind : 'capsules';
-const flowDur = () => flowKind() === 'teaser' ? 15 : S.cap.dur;
+const flowDur = () => flowKind() === 'teaser' ? 60 : S.cap.dur;
 const flowFmt = () => CAP_OPTIONS.fmts.find(x => x[0] === S.cap.fmt) || CAP_OPTIONS.fmts[0];
 const flowVideo = () => (BK.videos || []).find(x => x.bkId === S.cap.bkVideoId) || null;
 /** Langue des sous-titres choisie (anglais seulement si la traduction est disponible). */
@@ -2486,8 +2486,8 @@ function flowRows(v) {
   const kd = flowKind(); const f = flowFmt();
   const rows = [['Émission', v ? [v.media, v.title].filter(Boolean).join(' · ') : '—', 'step|1'], ['Type', FLOW_KINDS[kd].short, 'step|2']];
   if (kd === 'subtitles') rows.push(['Sous-titres', flowSubLang() === 'en' ? 'En anglais (traduction automatique)' : 'En français, transcription automatique', 'mod']);
-  else rows.push(['Format', `${f[1]} ${f[0]}`, 'mod'], ['Durée', kd === 'teaser' ? '15 s' : `${flowDur()} s par capsule`, 'mod'], ['Sous-titres', S.cap.subs === false ? 'Sans sous-titres' : 'En blanc, texte simple', 'mod']);
-  rows.push(['Habillage', 'Écran d’ouverture à vos couleurs, écran de fin OpenMedias', ''], ['Livraison', 'À télécharger dans Mes créations', '']);
+  else rows.push(['Format', `${f[1]} ${f[0]}`, 'mod'], ['Durée', kd === 'teaser' ? '60 s' : `${flowDur()} s par capsule`, 'mod'], ['Sous-titres', S.cap.subs === false ? 'Sans sous-titres' : 'En blanc, texte simple', 'mod']);
+  rows.push(['Habillage', 'Votre logo en ouverture et en fin, logo de l’émission en haut à droite', ''], ['Livraison', 'À télécharger dans Mes créations', '']);
   return rows;
 }
 function flowStepper(n) {
@@ -2520,7 +2520,7 @@ function flowSettingsHtml(v) {
   return `<section class="flow-card" aria-labelledby="q-fmt"><div><h2 id="q-fmt">Où allez-vous ${kd === 'teaser' ? 'le' : 'les'} publier ?</h2><p class="small muted" style="margin-top:4px">Le format est choisi selon le réseau.</p></div>
       <div class="opt-grid" role="group" aria-label="Format">${CAP_OPTIONS.fmts.map(([f, l, u, w, h]) => flowOpt(k.fmt === f, 'cap-fmt', f, `<i style="width:${w * 2.4}px;height:${h * 2.4}px"></i>`, f, l, u)).join('')}</div></section>
     <section class="flow-card" aria-labelledby="q-dur"><h2 id="q-dur">${kd === 'teaser' ? 'Durée du teaser' : 'Durée de chaque capsule'}</h2>
-      ${kd === 'teaser' ? `<p class="muted">15 secondes : le bon format pour annoncer votre passage.</p>` : `<div class="seg-ctl" role="group" aria-label="Durée">${durs.map(d => `<button data-a="cap-dur" data-arg="${d}" aria-pressed="${k.dur === d}">${d} s</button>`).join('')}</div><p class="small muted">Les meilleurs moments de l’interview sont repérés automatiquement : vous recevez plusieurs propositions.</p>`}</section>
+      ${kd === 'teaser' ? `<p class="muted">Une minute : le bon format pour annoncer votre passage.</p>` : `<div class="seg-ctl" role="group" aria-label="Durée">${durs.map(d => `<button data-a="cap-dur" data-arg="${d}" aria-pressed="${k.dur === d}">${d} s</button>`).join('')}</div><p class="small muted">Les meilleurs moments de l’interview sont repérés automatiquement : vous recevez plusieurs propositions.</p>`}</section>
     <section class="flow-card" aria-labelledby="q-sty"><h2 id="q-sty">Sous-titres</h2>
       <div class="row" style="gap:20px;align-items:center"><div class="frame ${fmtClass(k.fmt)}" data-style="${k.style}" style="--hl:${m.accent}">${scene(v)}${capMarks(m)}<p class="sub sub-${k.style}">${subHtml('Aperçu de vos sous-titres', k.style)}</p></div><p class="muted small" style="max-width:36ch">Sous-titres en blanc, ajoutés automatiquement et identiques pour toutes vos vidéos. Le logo de votre entreprise et celui de l’émission sont ajoutés aussi.</p></div></section>`;
 }
@@ -2546,7 +2546,7 @@ function bkCapsulesPage(c) {
         <p class="mut" style="margin:0;font-size:14px;line-height:1.5">Vous voyez ici les émissions de votre package.</p></section>`;
   } else if (n === 2) {
     const ill = { capsules: '<i style="width:38px;height:68px"></i><i style="width:38px;height:68px;background:#48406E"></i><i style="width:38px;height:68px;background:#384868"></i>', teaser: '<i style="width:46px;height:82px"></i>', subtitles: '<i style="width:150px;height:84px"></i>' };
-    main = `<section class="os-card" aria-labelledby="q-type"><div><h2 id="q-type">Que voulez-vous en faire ?</h2><div class="sub">Chaque vidéo s'ouvre sur votre écran d'ouverture et se termine sur l'écran OpenMedias.</div></div>
+    main = `<section class="os-card" aria-labelledby="q-type"><div><h2 id="q-type">Que voulez-vous en faire ?</h2><div class="sub">Chaque vidéo s'ouvre et se termine sur votre logo, avec celui de l'émission.</div></div>
       <div class="os-opts" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">${Object.entries(FLOW_KINDS).map(([id, x]) => `<button type="button" class="os-opt" data-a="bk-kind" data-arg="${id}" aria-pressed="${kd === id}" style="gap:14px"><span class="ill" aria-hidden="true">${ill[id]}</span><span class="mono">${esc(x.tag)}</span><b style="font-size:16px">${esc(x.label)}</b><span class="d" style="font-size:14px;line-height:1.45">${esc(x.desc)}</span>${osLive() ? crTag(crCostTxt(id, v)) : ''}</button>`).join('')}</div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px 18px;border-radius:12px;background:var(--os-bg)"><span style="font-size:14px;line-height:1.5"><b style="font-weight:600">Envie d'un montage fait main ?</b> Nos monteurs réalisent votre vidéo de A à Z.</span><button class="os-link" style="font-family:Garet,Outfit,Inter,sans-serif;font-weight:800;font-size:12px;letter-spacing:.06em;text-decoration:none;text-transform:uppercase" data-a="mt-open">Confier ma vidéo à un monteur ↗</button></div></section>`;
   } else if (n === 3) {
@@ -2566,8 +2566,8 @@ function bkCapsulesPage(c) {
       main = `<section class="os-card" aria-labelledby="q-format"><div><h2 id="q-format">Où allez-vous ${kd === 'teaser' ? 'le' : 'les'} publier ?</h2><div class="sub">On choisit le format pour vous selon le réseau.</div></div>
         <div class="os-opts" role="group" aria-label="Format">${[['9:16', 'Vertical 9:16', 'Reels, TikTok, Shorts, stories LinkedIn', 56, 100], ['1:1', 'Carré 1:1', 'Fil LinkedIn, Instagram', 84, 84], ['16:9', 'Horizontal 16:9', 'YouTube, votre site, salons', 140, 79]].map(([f, l, u, w, h]) => `<button type="button" class="os-opt" data-a="cap-fmt" data-arg="${f}" aria-pressed="${k.fmt === f}"><span class="shape"><i style="width:${w}px;height:${h}px"></i></span><b>${l}</b><span class="d">${u}</span></button>`).join('')}</div></section>
       <section class="os-card" aria-labelledby="q-duree"><h2 id="q-duree">${kd === 'teaser' ? 'Durée du teaser' : 'Durée de chaque capsule'}</h2>
-        ${kd === 'teaser' ? `<p class="mut" style="margin:0">15 secondes : le bon format pour annoncer votre passage.</p>` : `<div style="display:flex;flex-direction:column;gap:8px"><span class="mut" style="font-size:13px">Durée de chaque capsule</span><div class="os-seg" role="group" aria-label="Durée">${CAP_OPTIONS.kinds[0].durs.map(d => `<button type="button" data-a="cap-dur" data-arg="${d}" aria-pressed="${k.dur === d}">${d} s</button>`).join('')}</div></div>`}
-        <p class="mut" style="margin:0;font-size:14px;line-height:1.5">Les meilleurs moments de l'interview sont repérés automatiquement. Chaque ${kd === 'teaser' ? 'vidéo' : 'capsule'} s'ouvre sur votre écran d'ouverture et se termine sur l'écran OpenMedias.</p></section>
+        ${kd === 'teaser' ? `<p class="mut" style="margin:0">Une minute : le bon format pour annoncer votre passage.</p>` : `<div style="display:flex;flex-direction:column;gap:8px"><span class="mut" style="font-size:13px">Durée de chaque capsule</span><div class="os-seg" role="group" aria-label="Durée">${CAP_OPTIONS.kinds[0].durs.map(d => `<button type="button" data-a="cap-dur" data-arg="${d}" aria-pressed="${k.dur === d}">${d} s</button>`).join('')}</div></div>`}
+        <p class="mut" style="margin:0;font-size:14px;line-height:1.5">Les meilleurs moments de l'interview sont repérés automatiquement. Chaque ${kd === 'teaser' ? 'vidéo' : 'capsule'} s'ouvre et se termine sur votre logo, avec celui de l'émission.</p></section>
       <section class="os-card" aria-labelledby="q-style"><h2 id="q-style">Sous-titres</h2>
         <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center"><div class="frame ${fmtClass(k.fmt)}" data-style="${k.style}" style="--hl:${m.accent}">${scene(v)}${capMarks(m)}${k.subs === false ? '' : `<p class="sub sub-${k.style}">${subHtml('Aperçu de vos sous-titres', k.style)}</p>`}</div><div style="display:flex;flex-direction:column;gap:10px;max-width:36ch">${flowSubsCheck()}<p class="mut" style="margin:0;font-size:14px;line-height:1.5">${k.subs === false ? 'Vos vidéos seront livrées sans sous-titres.' : 'En blanc, texte simple sans effet, identiques pour toutes vos vidéos.'}</p></div></div></section>`;
     }
@@ -2661,7 +2661,7 @@ async function bkSubmitCapsules() {
   const fmt = CAP_OPTIONS.fmts.find(x => x[0] === k.fmt) || CAP_OPTIONS.fmts[0];
   BK.submitting = true; S.keepScroll = true; render();
   try {
-    // kind : le serveur livre 1 vidéo de 15 s pour un teaser, plusieurs capsules sinon
+    // kind : le serveur livre 1 vidéo de 60 s pour un teaser, plusieurs capsules sinon
     const { order } = await OpenStudio.submitOrder('capsules', { videoId: v.bkId, kind: flowKind() === 'teaser' ? 'teaser' : 'capsules', duration: `${flowDur()} s`, format: `${fmt[1]} ${fmt[0]}`, captions: k.subs !== false }, bkContact());
     bkAfterSubmit(order); crLoad(true);
     BK.submitting = false; S.modal = null; k.lastKind = flowKind(); k.bkOrderId = order.id; k.bkStep = 5; S.keepScroll = false; render(); window.scrollTo(0, 0);
@@ -3600,7 +3600,7 @@ function osHome(c) {
   const vids = osPkgVideos(); const hv = vids[0] || null;
   const kinds = [
     { id: 'capsules', short: 'Capsules', tag: '30 s · vertical', label: 'Capsules réseaux', desc: 'Les meilleurs moments, prêts pour LinkedIn et Instagram', cta: 'Créer mes capsules ↗' },
-    { id: 'teaser', short: 'Teaser', tag: '15 s · vertical', label: 'Teaser', desc: 'Pour annoncer la diffusion ou relancer après', cta: 'Créer mon teaser ↗' },
+    { id: 'teaser', short: 'Teaser', tag: '60 s · vertical', label: 'Teaser', desc: 'Pour annoncer la diffusion ou relancer après', cta: 'Créer mon teaser ↗' },
     { id: 'subtitles', tag: hv && hv.duration ? `${tc(hv.duration)} · horizontal` : 'vidéo complète', short: 'Sous-titres', label: 'Interview sous-titrée', desc: 'La version complète, lisible sans le son', cta: 'Sous-titrer mon interview ↗' }
   ];
   const cur = kinds.find(k => k.id === (S.home || 'capsules')) || kinds[0];
@@ -3779,14 +3779,14 @@ function osLivraison(c, id) {
     <div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:10px">
       <span class="os-dot ${o.status === 'ready' ? 'ok' : 'prep'}" style="align-self:flex-start;font-weight:600;background:#fff;border:1px solid var(--os-line);border-radius:50px;padding:7px 12px"><i aria-hidden="true"></i>${o.status === 'ready' ? (n > 1 ? 'Prêtes' : 'Prête') : esc(o.statusLabel || 'En préparation')}</span>
       <h1 class="t">${o.status === 'ready' ? what : 'Votre commande est en préparation'}</h1>
-      <span class="mut">Tirées de ${esc((o.options && o.options.videoTitle) || 'votre émission')} ${kd === 'subtitles' ? '' : ` · avec l'écran d'ouverture de ${esc(c.name)}`}</span></div>
+      <span class="mut">Tirées de ${esc((o.options && o.options.videoTitle) || 'votre émission')} ${kd === 'subtitles' ? '' : ` · avec votre logo et celui de l'émission`}</span></div>
       ${n > 1 ? `<a class="os-cta" href="${esc(OpenStudio.zipUrl(id))}">Tout télécharger (.zip)</a>` : ''}</div>
     <div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
       <div style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px">${o.status !== 'ready' ? bkOrderCard(o) : !f || f === 'loading' ? `<div class="os-empty">Chargement de vos fichiers…</div>` : f.err ? `<div class="os-empty">Fichiers inaccessibles : ${esc(f.err)} <button class="os-link" data-a="bk-files" data-arg="${id}">Réessayer</button></div>`
         : `<div class="liv-grid${fmt === '16:9' ? ' liv-wide' : vids.length > 1 ? ' liv-side' : ''}">${vids.map(card).join('')}</div>${others.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${others.map(x => `<a class="os-pillbtn s" href="${esc(x.downloadUrl)}" download="${esc(x.fileName)}">${DL_SVG}Fichier .${esc(x.kind)}</a>`).join('')}</div>` : ''}${f[0] && f[0].expiresAt ? `<p class="mut" style="margin:0;font-size:13px">Fichiers conservés jusqu’au ${new Date(f[0].expiresAt).toLocaleDateString('fr-FR')}.</p>` : ''}`}</div>
       <aside style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:16px">
         <div style="background:#fff;border:1px solid var(--os-line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:600;font-family:Inter,sans-serif">Et ensuite ?</h2>
-          ${kd !== 'teaser' ? `<button class="os-opt" style="padding:14px 16px;border-width:1px;background:var(--os-bg)" data-a="em-go" data-arg="teaser|${esc(o.options && o.options.videoId || '')}"><b>Faire un teaser de 15 s</b><span class="d">À partir de la même interview</span></button>` : ''}
+          ${kd !== 'teaser' ? `<button class="os-opt" style="padding:14px 16px;border-width:1px;background:var(--os-bg)" data-a="em-go" data-arg="teaser|${esc(o.options && o.options.videoId || '')}"><b>Faire un teaser d'une minute</b><span class="d">À partir de la même interview</span></button>` : ''}
           ${kd !== 'subtitles' ? `<button class="os-opt" style="padding:14px 16px;border-width:1px;background:var(--os-bg)" data-a="em-go" data-arg="subtitles|${esc(o.options && o.options.videoId || '')}"><b>Sous-titrer l'interview entière</b><span class="d">Format d'origine</span></button>` : `<button class="os-opt" style="padding:14px 16px;border-width:1px;background:var(--os-bg)" data-a="em-go" data-arg="capsules|${esc(o.options && o.options.videoId || '')}"><b>Faire des capsules</b><span class="d">Les meilleurs moments, au format des réseaux</span></button>`}
         </div>
         <div class="os-tint"><h2>Envie d'un montage fait main ?</h2><p>Nos monteurs peuvent reprendre vos vidéos à la main, avec le soin d'un montage professionnel.</p><button data-a="mt-open">Confier ma vidéo à un monteur ↗</button></div>
@@ -6231,7 +6231,7 @@ const A = {
   'bk-kind': a => { S.cap.flowKind = a; if (a === 'teaser' && !S.cap.fmt) S.cap.fmt = '9:16'; S.keepScroll = true; render(); },
   'home-pick': a => { S.home = a; S.keepScroll = true; render(); },
   'flow-go': a => { const [kind, step] = String(a).split('|'); const v = osPkgVideos()[0]; S.cap.flowKind = kind; S.cap.checked = false;
-    // Réglages annoncés sur la carte de l'accueil (« 30 s · vertical », « 15 s · vertical ») : pas de reste d'une création précédente
+    // Réglages annoncés sur la carte de l'accueil (« 30 s · vertical », « 60 s · vertical ») : pas de reste d'une création précédente
     if (kind !== 'subtitles') { S.cap.fmt = '9:16'; if (kind === 'capsules') S.cap.dur = 30; } if (v && v.bkId) S.cap.bkVideoId = v.bkId; if (!bkOn()) { S.cap.kind = kind === 'teaser' ? 'teaser' : 'capsule'; go('client', kind === 'subtitles' ? 'sous-titres' : 'capsules'); return; } S.cap.bkOrderId = null; S.cap.bkStep = S.cap.bkVideoId ? +step : 1; go('client', 'capsules'); },
   'flow-mod': () => { S.modal = { type: 'flow-mod' }; render(); },
   /* Réseaux sociaux */

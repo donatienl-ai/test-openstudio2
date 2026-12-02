@@ -296,4 +296,99 @@ async function addBumpers({ input, output, introLogo, outroLogo, introSec = 2, o
   return { totalSec: g.totalSec };
 }
 
-module.exports = { probeDurationSec, probeVideoSize, buildFilterGraph, buildForceStyle, renderFinal, buildBumperGraph, addBumpers, cornerShifts, POSITIONS, FONTS_DIR, FFMPEG_PATH: FFMPEG };
+/**
+ * Habillage « modèle OpenMedias » (filtergraph, fonction pure, testée) — capsules et teaser :
+ *  - ouverture : les premières secondes de la vidéo elle-même, floutées (elles défilent, avec le son), le logo
+ *    ou visuel du client apparaît en fondu, puis passage rapide à l'image nette ;
+ *  - fin : retour au flou sur les dernières secondes, logo ou visuel du client + phrase d'appel (sous-titre ASS),
+ *    son en fondu, puis fondu au noir ;
+ *  - logo du média en haut à droite pendant toute la vidéo.
+ * L'habillage se superpose à la vidéo : la durée reste celle de l'extrait.
+ * Entrées : 0 = vidéo, 1 = logo/visuel du client (image bouclée), 2 = logo du média (facultatif, image bouclée).
+ */
+function buildHabillageGraph({ width, height, durationSec, introSec = 3.6, outroSec = 4, transSec = 0.3, logoFadeSec = 0.4, blackSec = 0.5,
+  clientFull = false, clientWidthRatio = 0.6, clientHeightRatio = 0.3, clientCenterY = 0.47,
+  media = false, mediaWidthRatio = 0.16, mediaHeightRatio = 0.1, mediaMarginRatio = 0.04, ctaAss = null, audio = true }) {
+  const W = width - (width % 2);
+  const H = height - (height % 2);
+  const D = durationSec;
+  // Vidéo courte : ouverture et fin raccourcies pour garder au moins 40 % de vidéo nette
+  const room = Math.max(0, D * 0.6);
+  const k = introSec + outroSec > room ? room / (introSec + outroSec) : 1;
+  const I = +(introSec * k).toFixed(3);
+  const O = +(outroSec * k).toFixed(3);
+  const outStart = +(D - O).toFixed(3);
+  const S = Math.min(W, H);
+  const even = (n) => Math.max(2, Math.round(n / 2) * 2);
+  const blur = Math.max(4, Math.round(S / 120));
+  const f = (n) => Number(n).toFixed(3);
+  const parts = [
+    `[0:v]scale=${W}:${H},setsar=1,format=yuv420p,split=2[base][bs]`,
+    // Flou calculé sur une image réduite (rapide), puis remis à la taille
+    `[bs]scale=${even(W / 4)}:${even(H / 4)},boxblur=${blur}:2,scale=${W}:${H},format=rgba,split=2[bi][bo]`,
+    `[bi]fade=t=out:st=${f(I - transSec)}:d=${f(transSec)}:alpha=1[bia]`,
+    `[bo]fade=t=in:st=${f(outStart)}:d=${f(transSec)}:alpha=1[boa]`,
+    `[base][bia]overlay=0:0:format=auto[v1]`,
+    `[v1][boa]overlay=0:0:format=auto[v2]`,
+    clientFull
+      ? `[1:v]scale=${W}:${H}:force_original_aspect_ratio=decrease,format=rgba,split=2[l1][l2]`
+      : `[1:v]scale=${even(S * clientWidthRatio)}:${even(S * clientHeightRatio)}:force_original_aspect_ratio=decrease,format=rgba,split=2[l1][l2]`,
+    `[l1]fade=t=in:st=0:d=${f(logoFadeSec)}:alpha=1,fade=t=out:st=${f(I - transSec)}:d=${f(transSec)}:alpha=1[l1a]`,
+    `[l2]fade=t=in:st=${f(outStart)}:d=${f(logoFadeSec)}:alpha=1[l2a]`,
+  ];
+  const pos = clientFull ? 'x=(W-w)/2:y=(H-h)/2' : `x=(W-w)/2:y=H*${clientCenterY}-h/2`;
+  parts.push(`[v2][l1a]overlay=${pos}:shortest=1:format=auto[v3]`, `[v3][l2a]overlay=${pos}:shortest=1:format=auto[v4]`);
+  let cur = 'v4';
+  if (media) {
+    const m = Math.round(S * mediaMarginRatio);
+    parts.push(`[2:v]scale=${even(S * mediaWidthRatio)}:${even(S * mediaHeightRatio)}:force_original_aspect_ratio=decrease,format=rgba[ml]`,
+      `[${cur}][ml]overlay=x=W-w-${m}:y=${m}:shortest=1:format=auto[v5]`);
+    cur = 'v5';
+  }
+  if (ctaAss) {
+    parts.push(`[${cur}]subtitles=filename=${q(ctaAss)}:fontsdir=${q(FONTS_DIR)}[v6]`);
+    cur = 'v6';
+  }
+  parts.push(`[${cur}]fade=t=out:st=${f(D - blackSec)}:d=${f(blackSec)},format=yuv420p[vout]`);
+  if (audio) parts.push(`[0:a]aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:st=0:d=0.2,afade=t=out:st=${f(outStart)}:d=${f(O)}[aout]`);
+  return { filter: parts.join(';'), video: 'vout', audio: audio ? 'aout' : null, introSec: I, outroSec: O, outroStart: outStart };
+}
+
+/** Fichier ASS de la phrase d'appel : centrée sous le logo, blanche, pendant la fin, en fondu. */
+function ctaAssFile({ width, height, text, startSec, endSec, centerY = 0.64, fontName = 'DM Sans' }) {
+  const S = Math.min(width, height);
+  const t = (sec) => { const cs = Math.max(0, Math.round(sec * 100)); const h = Math.floor(cs / 360000), m = Math.floor(cs / 6000) % 60, s2 = Math.floor(cs / 100) % 60; return `${h}:${String(m).padStart(2, '0')}:${String(s2).padStart(2, '0')}.${String(cs % 100).padStart(2, '0')}`; };
+  const clean = String(text || '').replace(/[{}\\]/g, '').replace(/\s+/g, ' ').trim();
+  const margin = Math.round(width * 0.1);
+  return ['[Script Info]', 'ScriptType: v4.00+', `PlayResX: ${width}`, `PlayResY: ${height}`, 'WrapStyle: 0', 'ScaledBorderAndShadow: yes', '',
+    '[V4+ Styles]', 'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+    `Style: CTA,${fontName},${Math.round(S * 0.036)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,0,${Math.max(1, Math.round(S / 540))},5,${margin},${margin},0,1`, '',
+    '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
+    `Dialogue: 0,${t(startSec)},${t(endSec)},CTA,,0,0,0,,{\\an5\\pos(${Math.round(width / 2)},${Math.round(height * centerY)})\\fad(400,0)}${clean}`, ''].join('\n');
+}
+
+/** Applique l'habillage modèle à une vidéo déjà coupée à sa durée finale (un encodage). */
+async function addHabillage({ input, output, clientImage, clientFull = false, mediaLogo = null, cta = null, opts = {} }) {
+  const [size, D, audio] = await Promise.all([probeVideoSize(input), probeDurationSec(input), hasAudio(input)]);
+  if (!size || !D) throw new Error('Vidéo illisible : habillage impossible');
+  const W = size.width - (size.width % 2), H = size.height - (size.height % 2);
+  const g0 = buildHabillageGraph({ width: W, height: H, durationSec: D, clientFull, media: Boolean(mediaLogo), audio, ...opts });
+  let assPath = null;
+  if (cta) {
+    assPath = `${output}.appel.ass`;
+    require('fs').writeFileSync(assPath, ctaAssFile({ width: W, height: H, text: cta, startSec: g0.outroStart + 0.2, endSec: D }), 'utf8');
+  }
+  const g = assPath ? buildHabillageGraph({ width: W, height: H, durationSec: D, clientFull, media: Boolean(mediaLogo), audio, ctaAss: assPath, ...opts }) : g0;
+  const args = ['-hide_banner', '-y', '-filter_complex_threads', '1', '-i', input, '-loop', '1', '-i', clientImage];
+  if (mediaLogo) args.push('-loop', '1', '-i', mediaLogo);
+  args.push('-filter_complex', g.filter, '-map', `[${g.video}]`);
+  if (g.audio) args.push('-map', `[${g.audio}]`);
+  args.push('-t', D.toFixed(3), '-c:v', 'libx264', '-preset', 'veryfast', '-threads', '2', '-x264-params', 'rc-lookahead=10', '-crf', '20', '-pix_fmt', 'yuv420p',
+    ...(g.audio ? ['-c:a', 'aac', '-b:a', '160k'] : []), '-movflags', '+faststart', output);
+  const { code, stderr } = await run(args);
+  if (assPath) require('fs').rmSync(assPath, { force: true });
+  if (code !== 0) throw new Error(`habillage ffmpeg échoué (code ${code}) : ${stderr.slice(-1500)}`);
+  return { durationSec: D, introSec: g.introSec, outroSec: g.outroSec };
+}
+
+module.exports = { buildHabillageGraph, ctaAssFile, addHabillage, probeDurationSec, probeVideoSize, buildFilterGraph, buildForceStyle, renderFinal, buildBumperGraph, addBumpers, cornerShifts, POSITIONS, FONTS_DIR, FFMPEG_PATH: FFMPEG };

@@ -285,7 +285,7 @@
   function habillageCard(d) {
     var L = d.logos;
     var busy = S.logoBusy || '';
-    var b = L.bumpers || { introSec: 2, outroSec: 2, fadeSec: 0.5, kinds: [] };
+    var b = L.habillage || L.bumpers || { introSec: 3.6, outroSec: 4, kinds: [] };
     var dis = busy ? ' disabled' : '';
     function slot(kind, title, use, size, url, orient) {
       return '<div class="hab-col"><h3>' + esc(title) + '</h3><span class="small muted">' + esc(use) + '</span>' +
@@ -301,20 +301,20 @@
     return '<div class="card"><div class="card-head"><h2>Habillage des vidéos</h2></div>' +
       (none ? '<div class="warn mb">Il manque l’écran d’ouverture : le client ne pourra pas lancer de capsules ni de teaser tant qu’il manque.</div>'
         : partial ? '<p class="small mb">' + 'Pas encore de visuel : le logo de l’entreprise est centré sur l’ouverture.' + '</p>' : '') +
-      '<p class="small muted mb">Les capsules et le teaser s’ouvrent sur l’écran du client et se terminent sur l’écran OpenMedias. Aucun logo n’est incrusté pendant la vidéo, et l’interview sous-titrée n’est pas habillée.</p>' +
+      '<p class="small muted mb">Les capsules et le teaser s’ouvrent et se terminent sur la vidéo floutée avec le logo (ou le visuel) du client ; le logo de l’émission reste en haut à droite. L’interview sous-titrée n’est pas habillée.</p>' +
       '<div class="hab-grid">' +
       slot('opening_v', 'Ouverture', 'Capsules et teaser (vidéo verticale)', '1080 × 1920', o.vertical, 'v') +
-      '<div class="hab-col"><h3>Fin · commune à tous</h3><span class="small muted">Bleu nuit OpenMedias et logo blanc</span>' +
-        '<div class="hab-frame v end">' + (busy === 'openmedias' ? '<span class="hab-msg">Envoi…</span>' : '<img class="om" src="' + esc(L.openmedias.url || 'om-default.png') + '" alt="Logo OpenMedias">') + '</div>' +
-        '<div class="btns left"><label class="btn small secondary file-btn">Remplacer le logo<input type="file" accept="image/png,image/webp" data-logo="openmedias"' + dis + '></label>' +
-        (L.openmedias.custom ? '<button class="btn small secondary" type="button" data-a="logo-om-reset"' + (S.busy ? ' disabled' : '') + '>Logo par défaut</button>' : '') + '</div></div>' +
+      '<div class="hab-col"><h3>Fin</h3><span class="small muted">Même logo, avec la phrase d’appel de l’émission</span>' +
+        '<div class="hab-frame v"><span class="hab-blur" aria-hidden="true"></span>' + (o.vertical ? '<img src="' + esc(o.vertical) + '" alt="">' : L.company.url ? '<img class="logo" src="' + esc(L.company.url) + '" alt="">' : '<span class="hab-msg">Aucun visuel</span>') +
+        '<span class="hab-cta">' + esc((L.cta && L.cta.after) || 'Phrase d’appel : site de l’émission à renseigner dans Émissions') + '</span></div>' +
+        '<span class="small muted">Le site se règle par émission, dans <a href="#emissions">Émissions</a>.</span></div>' +
       '</div>' +
       '<div class="hab-steps small"><b>Déroulé</b><ol>' +
-        '<li>Ouverture (' + b.introSec + ' s) : le visuel du client sur l’image floutée de la vidéo, puis fondu (' + String(b.fadeSec).replace('.', ',') + ' s) vers la vidéo nette.</li>' +
-        '<li>La vidéo, sans logo incrusté.</li>' +
-        '<li>Fin (' + b.outroSec + ' s) : fondu de la vidéo vers le bleu nuit OpenMedias opaque, avec le logo OpenMedias.</li></ol>' +
+        '<li>Ouverture (' + String(b.introSec).replace('.', ',') + ' s) : la vidéo défile floutée, avec le son ; le logo du client apparaît en fondu, puis l’image redevient nette.</li>' +
+        '<li>La vidéo, avec le logo de l’émission en haut à droite (sous-titres si le client les a choisis).</li>' +
+        '<li>Fin (' + String(b.outroSec).replace('.', ',') + ' s) : retour au flou, logo du client et phrase d’appel, son en fondu, puis fondu au noir.</li></ol>' +
         '<figure class="bumper-visual"><img src="habillage-apercu.jpg" alt="Images successives d’une capsule habillée : visuel d’ouverture sur l’image floutée, fondu vers la vidéo, vidéo, fondu de fin, écran OpenMedias" loading="lazy">' +
-        '<figcaption class="small muted">Rendu réel de la plateforme, avec un visuel d’exemple.</figcaption></figure></div>' +
+        '<figcaption class="small muted">Rendu réel de la plateforme sur une émission, avec des logos d’exemple : ouverture, image nette, fin avec la phrase d’appel.</figcaption></figure></div>' +
       '<div class="hab-logo"><span class="logo-box sm">' + (busy === 'company' ? '<span class="small muted">Envoi…</span>' : L.company.url ? '<img src="' + esc(L.company.url) + '" alt="Logo de l’entreprise">' : '<span class="small muted">Aucun</span>') + '</span>' +
         '<div><b class="small">Logo de l’entreprise (secours)</b><br><span class="small muted">Sans visuel d’ouverture, il est centré automatiquement sur l’image floutée.</span></div>' +
         '<label class="btn small secondary file-btn">' + (L.company.url ? 'Remplacer' : 'Ajouter') + '<input type="file" accept="image/png,image/jpeg,image/webp" data-logo="company"' + dis + '></label>' +
@@ -378,7 +378,7 @@
 
   /** Rubrique Émissions : un logo par émission, repris automatiquement sur les vidéos de tous ses clients. */
   function pageEmissions() {
-    var head = '<div class="head"><div><h1>Émissions</h1><p class="muted">Le logo de chaque émission s’applique automatiquement aux vidéos de tous ses clients : rien à déposer à la création d’une fiche.</p></div></div>';
+    var head = '<div class="head"><div><h1>Émissions</h1><p class="muted">Le logo et le site de chaque émission s’appliquent automatiquement aux capsules et teasers de tous ses clients : le logo en haut à droite pendant toute la vidéo, le site dans la phrase d’appel de fin.</p></div></div>';
     if (!S.progLogos) return head + errorBox() + '<div class="card empty">Chargement…</div>';
     var busy = S.logoBusy || '';
     return head + errorBox() + '<div class="prog-grid">' + S.progLogos.map(function (p) {
@@ -387,7 +387,12 @@
         '<div class="logo-box">' + (busy === k ? '<span class="small muted">Envoi en cours…</span>' : p.url ? '<img src="' + esc(p.url) + '" alt="Logo ' + esc(p.title) + '">' : '<span class="small muted">Aucun logo</span>') + '</div>' +
         '<div class="btns left"><label class="btn small secondary file-btn">' + (p.url ? 'Remplacer' : 'Ajouter le logo') + '<input type="file" accept="image/png,image/jpeg,image/webp" data-logo="' + esc(k) + '"' + (busy ? ' disabled' : '') + '></label>' +
         (p.uploaded ? '<button class="btn small secondary" type="button" data-a="prog-logo-remove" data-id="' + esc(p.id) + '"' + (S.busy ? ' disabled' : '') + '>Retirer</button>' : '') + '</div>' +
-        (!p.url ? '<span class="tag err">À déposer</span>' : '') + '</div>';
+        (!p.url ? '<span class="tag err">À déposer</span>' : '') +
+        // Phrase d'appel de fin des capsules et du teaser
+        '<form class="site-form" data-form="prog-site" data-id="' + esc(p.id) + '"><label class="small strong" for="site-' + esc(p.id) + '">Site de l’émission intégrale</label>' +
+        '<div class="row-inline"><input id="site-' + esc(p.id) + '" name="site" value="' + esc(p.site || '') + '" placeholder="ex. bfmbusiness.com" autocomplete="off"><button class="btn small secondary" type="submit"' + (S.busy ? ' disabled' : '') + '>Enregistrer</button></div>' +
+        (p.site ? '<span class="small muted">Fin des vidéos : « ' + esc(p.cta.before) + ' » avant la diffusion, puis « ' + esc(p.cta.after) + ' ».</span>'
+          : '<span class="small muted">Sans site, les vidéos se terminent sans phrase d’appel.</span>') + '</form></div>';
     }).join('') + '</div>' +
       '<p class="small muted">PNG à fond transparent de préférence. Pour un client particulier, le logo peut être remplacé sur sa fiche (bloc Logos). Le média de la diffusion (planning) ou la vidéo du client désigne son émission.</p>';
   }
@@ -578,6 +583,7 @@
     creations_supprimees: 'Créations supprimées',
     logo_openmedias_modifie: 'Logo OpenMedias de fin modifié',
     logo_emission_modifie: 'Logo d’émission modifié',
+    site_emission_modifie: 'Site d’émission modifié',
     acces_retabli: 'Accès rétabli',
     acces_coupe: 'Accès coupé',
     marketing_reponse: 'Réponse sur les campagnes marketing',
@@ -1416,6 +1422,13 @@
 
   var FORMS = {
     'ord-filter': function () { return Promise.resolve(); },
+    'prog-site': function (f) {
+      var id = f.getAttribute('data-id');
+      return api('POST', '/admin/programme-sites', { programmeId: id, site: f.site.value.trim() || null }).then(function (d) {
+        toast(d.site ? 'Site enregistré : ' + d.site : 'Site retiré');
+        return api('GET', '/admin/programme-logos').then(function (r) { S.progLogos = r.programmes; });
+      });
+    },
     'redirect-add': function (f) {
       var email = f.email.value.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return Promise.reject(new Error('Adresse e-mail invalide.'));

@@ -178,3 +178,35 @@ test('écran d’ouverture : visuel de la même orientation, sinon l’autre, si
   assert.deepEqual(openingFor({ vertical: null, horizontal: null, logo: 'l.png' }, V), { path: 'l.png', full: false });
   assert.equal(openingFor({ vertical: null, horizontal: null, logo: null }, V), null);
 });
+
+test('habillage modèle : ouverture et fin floutées, logo du média, phrase d’appel, fondu au noir', () => {
+  const { buildHabillageGraph, ctaAssFile } = require('../src/media/ffmpeg');
+  const g = buildHabillageGraph({ width: 1080, height: 1920, durationSec: 30, media: true, ctaAss: '/tmp/a.ass' });
+  assert.equal(g.introSec, 3.6); assert.equal(g.outroSec, 4); assert.equal(g.outroStart, 26);
+  assert.match(g.filter, /\[bi\]fade=t=out:st=3\.300:d=0\.300:alpha=1/);   // flou d'ouverture qui s'efface
+  assert.match(g.filter, /\[bo\]fade=t=in:st=26\.000:d=0\.300:alpha=1/);    // flou de fin
+  assert.match(g.filter, /\[l1\]fade=t=in:st=0:d=0\.400:alpha=1/);          // logo client en fondu
+  assert.match(g.filter, /overlay=x=\(W-w\)\/2:y=H\*0\.47-h\/2/);          // logo centré, juste au-dessus du milieu
+  assert.match(g.filter, /\[ml\]overlay=x=W-w-43:y=43/);                   // logo du média en haut à droite
+  assert.match(g.filter, /subtitles=filename='\/tmp\/a\.ass'/);            // phrase d'appel
+  assert.match(g.filter, /fade=t=out:st=29\.500:d=0\.500,format=yuv420p\[vout\]/); // fondu au noir
+  assert.match(g.filter, /afade=t=out:st=26\.000:d=4\.000/);
+  // Vidéo très courte : ouverture et fin raccourcies
+  const s = buildHabillageGraph({ width: 1080, height: 1920, durationSec: 8 });
+  assert.ok(s.introSec + s.outroSec <= 8 * 0.6 + 0.01);
+  const ass = ctaAssFile({ width: 1080, height: 1920, text: 'Retrouvez la vidéo intégrale sur lefigaro.fr {x}', startSec: 26.2, endSec: 30 });
+  assert.match(ass, /Dialogue: 0,0:00:26\.20,0:00:30\.00,CTA/);
+  assert.match(ass, /\\pos\(540,1229\)\\fad\(400,0\)\}Retrouvez la vidéo intégrale sur lefigaro\.fr x$/m);
+});
+
+test('phrase d’appel : site normalisé, formule selon la date de diffusion', () => {
+  const b = require('../src/media/branding');
+  assert.equal(b.normalizeSite('https://www.BFMBusiness.com/'), 'bfmbusiness.com');
+  assert.equal(b.normalizeSite(''), null);
+  assert.equal(b.normalizeSite('pas un site'), false);
+  const now = new Date('2026-12-02T10:00:00Z');
+  assert.equal(b.ctaText('bfmbusiness.com', '2026-12-10', now), 'Retrouvez prochainement l’émission intégrale sur bfmbusiness.com');
+  assert.equal(b.ctaText('lefigaro.fr', '2026-12-02', now), 'Retrouvez la vidéo intégrale sur lefigaro.fr');
+  assert.equal(b.ctaText('lefigaro.fr', null, now), 'Retrouvez la vidéo intégrale sur lefigaro.fr');
+  assert.equal(b.ctaText(null, '2026-12-10', now), null);
+});

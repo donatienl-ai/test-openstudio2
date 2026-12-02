@@ -509,6 +509,9 @@ async function logosView(c) {
     programmes: await clientProgrammesView(c),
     openmedias: { url: await preview(om.openmediasLogoKey), custom: Boolean(om.openmediasLogoKey) },
     positions: branding.POSITIONS,
+    habillage: mapping.habillage && mapping.habillage.enabled ? { kinds: mapping.habillage.kinds, introSec: mapping.habillage.introSec, outroSec: mapping.habillage.outroSec } : null,
+    // Phrase d'appel de fin pour l'émission principale du client (site réglé dans Émissions)
+    cta: await (async () => { const site = set.media.programmeId ? (await branding.programmeSites())[set.media.programmeId] : null; return site ? { after: branding.ctaText(site, null), before: branding.ctaText(site, '2999-01-01') } : null; })(),
     bumpers: mapping.bumpers ? { kinds: mapping.bumpers.kinds, introSec: mapping.bumpers.introSec, outroSec: mapping.bumpers.outroSec, fadeSec: mapping.bumpers.fadeSec } : null,
   };
 }
@@ -578,7 +581,12 @@ router.post('/admin/clients/:id/logos', requireTeam, json, wrap(async (req, res)
 /** Logos des émissions (communs à tous les clients de l'émission). */
 router.get('/admin/programme-logos', requireTeam, wrap(async (req, res) => {
   const progs = await branding.programmeLogos();
-  res.json({ programmes: await Promise.all(Object.values(progs).map(async (p) => ({ id: p.id, title: p.title, url: await preview(p.key), uploaded: p.uploaded }))) });
+  const sites = await branding.programmeSites();
+  res.json({ programmes: await Promise.all(Object.values(progs).map(async (p) => ({
+    id: p.id, title: p.title, url: await preview(p.key), uploaded: p.uploaded,
+    // Phrase d'appel de fin des capsules et du teaser
+    site: sites[p.id] || null, cta: { before: branding.ctaText(sites[p.id], '2999-01-01'), after: branding.ctaText(sites[p.id], null) },
+  }))) });
 }));
 
 router.post('/admin/programme-logos/upload', requireTeam, json, wrap(async (req, res) => {
@@ -597,6 +605,16 @@ router.post('/admin/programme-logos', requireTeam, json, wrap(async (req, res) =
   await branding.setProgrammeLogo(id, key, req.adminUser ? req.adminUser.name : null);
   await audit.record(req, 'logo_emission_modifie', { detail: { emission: mapping.programmes[id].title, action: key ? 'remplacé' : 'retiré' } });
   res.json({ ok: true });
+}));
+
+/** Site de l'émission intégrale (phrase d'appel de fin des capsules et du teaser). */
+router.post('/admin/programme-sites', requireTeam, json, wrap(async (req, res) => {
+  const { programmeId: id, site = null } = req.body || {};
+  if (!mapping.programmes[id]) return res.status(400).json({ error: 'Émission inconnue' });
+  const r = await branding.setProgrammeSite(id, site, req.adminUser ? req.adminUser.name : null);
+  if (r.error) return res.status(400).json({ error: r.error });
+  await audit.record(req, 'site_emission_modifie', { detail: { emission: mapping.programmes[id].title, site: r.site || 'retiré' } });
+  res.json({ site: r.site });
 }));
 
 /** Logo OpenMedias de l'écran de fin (commun à tous les clients). */
