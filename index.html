@@ -992,6 +992,14 @@ em,i:not([class]){font-style:normal}
 .os-tl span{font-size:14px;color:var(--os-mut);line-height:1.45}
 .os-help{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:18px 22px;border-radius:12px;background:var(--os-tint);font-size:14px}
 .os-help a{font-family:Garet,Outfit,Inter,sans-serif;font-weight:800;font-size:12px;letter-spacing:.06em;text-decoration:none}
+/* Commande en erreur : la page change de couleur pour que l'échec se voie sans lire le texte */
+.os-launch.err h1 span{color:#FF8585}
+.os-launch.err .os-ph .phb{border-color:#FF8585;display:flex;align-items:center;justify-content:center;color:#FF8585;font-size:22px;font-weight:800;font-style:normal}
+.os-tl li.fail .bar i{background:var(--danger-soft);border:2px solid var(--danger);color:var(--danger);font-weight:800}
+.os-tl li.fail b,.os-tl li.fail span{color:var(--danger)}
+.os-tl li.wait b,.os-tl li.wait span{opacity:.6}
+.os-help.err{background:var(--danger-soft)}
+.os-help.err a{color:var(--danger)}
 .bk-pill{top:auto;bottom:20px;right:20px;padding:8px 16px 8px 12px;gap:10px}
 .bk-pill .t{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;text-align:left}
 .bk-pill .t b{font-weight:600}
@@ -1003,6 +1011,11 @@ em,i:not([class]){font-style:normal}
 .bk-ready .x{width:32px;height:32px;font-size:20px;line-height:1;opacity:.75}
 .bk-ready button:hover{background:rgba(255,255,255,.1)}.bk-ready .x:hover{opacity:1}
 .bk-ready button:focus-visible{outline:2px solid #C9C9FF;outline-offset:2px}
+/* Pastille « La préparation a échoué » : rouge, sans animation */
+.bk-ready.err{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger)}
+.bk-ready.err .go i{background:var(--danger);color:#fff}
+.bk-ready.err button:hover{background:rgba(198,45,69,.08)}
+.bk-ready.err button:focus-visible{outline-color:var(--danger)}
 @keyframes bkReadyIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.bk-ready{animation:none}}
 /* ---------- Cartes vidéo : actions ---------- */
@@ -2237,7 +2250,7 @@ if (bkOn()) { try { OpenStudio.clientSession(); } catch (e) {} }
 // ---------------------------------------------------------------------------
 // Suivi des commandes dans l'interface : le client ne quitte jamais l'espace.
 // La génération se fait sur le serveur ; ici on interroge son état et on affiche le résultat.
-const BKO = { list: null, loading: false, byId: {}, files: {}, watching: {}, ready: [] };
+const BKO = { list: null, loading: false, byId: {}, files: {}, watching: {}, ready: [], failed: [] };
 /* Pastille « Votre vidéo est prête » : les commandes vues en préparation sont mémorisées dans ce navigateur,
    pour prévenir aussi quand la vidéo est prête alors que la page avait été fermée. Aucun e-mail n'est envoyé. */
 const BK_PENDING_KEY = 'om-bk-pending-v1';
@@ -2249,6 +2262,7 @@ function bkTrackPending(o) {
   if (!p.includes(o.id)) return;
   bkSetPending(p.filter(x => x !== o.id));
   if (o.status === 'ready' && !BKO.ready.includes(o.id)) { BKO.ready.push(o.id); bkCheckReady(o.id); }
+  if (o.status === 'error' && !BKO.failed.includes(o.id)) { BKO.failed.push(o.id); bkShowErrPill(); }
 }
 /* La pastille n'apparaît qu'une fois les vidéos réellement téléchargeables (au moins un fichier livré).
    Elle vit hors de la zone redessinée par render() : elle n'est donc ni recréée ni réanimée à chaque clic. */
@@ -2268,6 +2282,16 @@ function bkShowReadyPill() {
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 function bkHideReadyPill() { BKO.ready = []; const el = document.getElementById('bk-ready'); if (el) el.remove(); }
+/* Pastille d'échec : même place que la pastille « prête », en rouge et sans animation, pour que le client n'attende pas devant son écran. */
+function bkShowErrPill() {
+  const ids = BKO.failed;
+  let el = document.getElementById('bk-err');
+  if (!ids.length || !bkOn() || S.view !== 'client') { if (el) el.remove(); return; }
+  const html = `<button class="go" data-a="bk-err-open" data-arg="${esc(ids[ids.length - 1])}"><i aria-hidden="true">!</i>${ids.length > 1 ? 'Des préparations ont échoué' : 'La préparation a échoué'} · Voir</button><button class="x" data-a="bk-err-close" aria-label="Fermer">×</button>`;
+  if (!el) { el = document.createElement('div'); el.id = 'bk-err'; el.className = 'bk-ready err'; el.setAttribute('role', 'alert'); document.body.appendChild(el); }
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+function bkHideErrPill() { BKO.failed = []; const el = document.getElementById('bk-err'); if (el) el.remove(); }
 const BK_BUSY = ['paid', 'submitting', 'processing', 'opus_done', 'postprocessing'];
 const BK_TYPES = { capsules: 'Capsules vidéo', subtitles: 'Interview sous-titrée' };
 const bkStage = st => st === 'ready' ? 4 : ['opus_done', 'postprocessing'].includes(st) ? 3 : st === 'processing' ? 2 : ['paid', 'submitting'].includes(st) ? 1 : 0;
@@ -2332,11 +2356,11 @@ function bkFilesHtml(o) {
 function bkOrderCard(o) {
   const busy = BK_BUSY.includes(o.status);
   const title = (o.options && o.options.videoTitle) || '';
-  const tag = o.status === 'ready' ? `<span class="tag" style="color:var(--ok)">${I('check')}Prête</span>` : o.status === 'error' ? `<span class="tag warn">En erreur</span>` : busy ? `<span class="tag"><span class="bk-spin" aria-hidden="true"></span>${esc(o.statusLabel)}</span>` : `<span class="tag">${esc(o.statusLabel)}</span>`;
+  const tag = o.status === 'ready' ? `<span class="tag" style="color:var(--ok)">${I('check')}Prête</span>` : o.status === 'error' ? `<span class="tag" style="background:var(--danger-soft);color:var(--danger)">En erreur</span>` : busy ? `<span class="tag"><span class="bk-spin" aria-hidden="true"></span>${esc(o.statusLabel)}</span>` : `<span class="tag">${esc(o.statusLabel)}</span>`;
   let body = '';
   if (busy) body = bkProgress(o);
   else if (o.status === 'ready') body = bkFilesHtml(o);
-  else if (o.status === 'error') body = `<p class="small" style="color:var(--warn)">${esc(o.error || 'Un problème est survenu, notre équipe a été prévenue.')}</p>`;
+  else if (o.status === 'error') body = `<p class="small" style="color:var(--danger)">${esc(o.error || 'Un problème est survenu, notre équipe a été prévenue.')} Vos crédits vous ont été rendus.</p>`;
   else if (o.status === 'dry_run') body = `<p class="small muted">Commande de test (simulation) : aucune vidéo n’a été générée.</p>`;
   return `<div class="panel stack" style="gap:16px"><div class="row between" style="gap:12px;align-items:flex-start"><div><b>${esc(BK_TYPES[o.type] || o.type)}${title ? ` · ${esc(title)}` : ''}</b><div class="small muted">Commande ${esc(o.id.slice(0, 8))} · ${new Date(o.createdAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</div></div>${tag}</div>${body}</div>`;
 }
@@ -2570,18 +2594,19 @@ function osLaunched(c, o) {
   const st = bkStage(o.status); const ready = o.status === 'ready'; const err = o.status === 'error';
   const nPh = (S.cap.lastKind || osKindOf(o)) === 'capsules' ? 3 : 1;
   const tl = [['Commande validée', 'Votre demande est bien enregistrée.'], ['Préparation des vidéos', 'Découpage, sous-titres et ajout de vos logos.'], ['Prêtes à télécharger', 'Elles apparaissent dans Mes créations.']];
-  const state = i => i === 0 ? 'done' : i === 1 ? (ready ? 'done' : 'now') : (ready ? 'done' : '');
-  return `<section class="os-launch" aria-labelledby="ok"><div><div class="txt">
+  if (err) { tl[1] = ['Préparation interrompue', 'La préparation s’est arrêtée avant la fin.']; tl[2] = ['Prêtes à télécharger', 'En attente d’une nouvelle création.']; }
+  const state = i => i === 0 ? 'done' : i === 1 ? (ready ? 'done' : err ? 'fail' : 'now') : (ready ? 'done' : err ? 'wait' : '');
+  return `<section class="os-launch${err ? ' err' : ''}" aria-labelledby="ok"${err ? ' role="alert"' : ''}><div><div class="txt">
       <span class="kick">Commande n° ${esc(o.id.slice(0, 8))} · ${new Date(o.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase()}</span>
-      <h1 id="ok">${err ? 'Un problème est survenu.' : ready ? 'C’est prêt.' : 'C’est lancé.'}<span>${err ? 'Notre équipe a été prévenue.' : ready ? 'Vos vidéos vous attendent.' : esc(kd.ready)}</span></h1>
-      <p>${err ? esc(o.error || 'Votre chargée de projet revient vers vous rapidement.') : ready ? 'Regardez-les, puis téléchargez celles qui vous plaisent.' : 'Vous pouvez continuer à naviguer : une pastille s’affiche en bas de l’écran dès que c’est prêt, et vos vidéos apparaissent dans Mes créations.'}</p>
-      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">${ready ? `<button class="os-cta" data-a="nav-order" data-arg="${o.id}">Voir mes vidéos ↗</button>` : `<button class="os-cta" data-a="nav" data-arg="medias">Suivre dans Mes créations ↗</button>`}<button class="os-link" style="color:#C9C9FF" data-a="bk-new">Créer une autre vidéo</button></div></div>
-      <div class="os-ph" aria-hidden="true">${'<span class="phb"></span>'.repeat(nPh)}</div></div></section>
+      <h1 id="ok">${err ? 'Un problème est survenu.' : ready ? 'C’est prêt.' : 'C’est lancé.'}<span>${err ? 'Vos vidéos n’ont pas pu être préparées.' : ready ? 'Vos vidéos vous attendent.' : esc(kd.ready)}</span></h1>
+      <p>${err ? 'Vos crédits vous ont été rendus et notre équipe a été prévenue. Vous pouvez relancer une création, ou contacter votre chargée de projet si le problème revient.' : ready ? 'Regardez-les, puis téléchargez celles qui vous plaisent.' : 'Vous pouvez continuer à naviguer : une pastille s’affiche en bas de l’écran dès que c’est prêt, et vos vidéos apparaissent dans Mes créations.'}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">${err ? `<button class="os-cta" data-a="bk-new">Relancer une création ↗</button><a class="os-link" style="color:#C9C9FF" href="mailto:contact@openmedias.fr">Contacter ma chargée de projet</a>` : `${ready ? `<button class="os-cta" data-a="nav-order" data-arg="${o.id}">Voir mes vidéos ↗</button>` : `<button class="os-cta" data-a="nav" data-arg="medias">Suivre dans Mes créations ↗</button>`}<button class="os-link" style="color:#C9C9FF" data-a="bk-new">Créer une autre vidéo</button>`}</div></div>
+      <div class="os-ph" aria-hidden="true">${(err ? '<span class="phb">!</span>' : '<span class="phb"></span>').repeat(nPh)}</div></div></section>
     <main class="os-wrap">
       <section class="os-card" aria-labelledby="suite"><h2 id="suite">Et maintenant ?</h2>
-        <ol class="os-tl">${tl.map(([t, d], i) => `<li class="${state(i)}"><div class="bar" aria-hidden="true"><i>${state(i) === 'done' ? '✓' : ''}</i><u></u></div><b>${t}</b><span>${d}</span></li>`).join('')}</ol>
+        <ol class="os-tl">${tl.map(([t, d], i) => `<li class="${state(i)}"><div class="bar" aria-hidden="true"><i>${state(i) === 'done' ? '✓' : state(i) === 'fail' ? '!' : ''}</i><u></u></div><b>${t}</b><span>${d}</span></li>`).join('')}</ol>
 </section>
-      <div class="os-help"><span>Une question sur votre commande ? Votre chargée de projet reste joignable.</span><a href="mailto:contact@openmedias.fr">Contacter l'équipe ↗</a></div>
+      <div class="os-help${err ? ' err' : ''}"><span>${err ? 'Le problème revient ? Votre chargée de projet peut relancer la commande pour vous.' : 'Une question sur votre commande ? Votre chargée de projet reste joignable.'}</span><a href="mailto:contact@openmedias.fr">Contacter l'équipe ↗</a></div>
     </main>`;
 }
 /* Coût en crédits dans le récapitulatif : solde avant / après, ou montant manquant */
@@ -2820,7 +2845,7 @@ function clearTimers() { TIMERS.forEach(t => clearInterval(t)); TIMERS = []; if 
 const root = document.getElementById('root');
 function render() {
   clearTimers(); saveClients();
-  if (S.view !== 'client') { const rp = document.getElementById('bk-ready'); if (rp) rp.remove(); } // pastille « prête » : espace client seulement
+  if (S.view !== 'client') { ['bk-ready', 'bk-err'].forEach(id => { const rp = document.getElementById(id); if (rp) rp.remove(); }); } // pastilles « prête » et « échec » : espace client seulement
   const scrollY = window.scrollY;
   let h = S.view === 'client' ? '' : protobar() + siteHeader();
   if (S.view === 'login') h += viewLogin();
@@ -6232,6 +6257,8 @@ const A = {
   'nav-order': a => { S.modal = null; go('client', 'commande', a); },
   'bk-ready-open': a => { bkHideReadyPill(); S.modal = null; go('client', 'commande', a); },
   'bk-ready-close': () => { bkHideReadyPill(); },
+  'bk-err-open': a => { bkHideErrPill(); S.modal = null; go('client', 'commande', a); },
+  'bk-err-close': () => { bkHideErrPill(); },
   'em-go': a => { const [kind, vid] = String(a).split('|'); S.cap.flowKind = kind; if (vid) S.cap.bkVideoId = vid; S.cap.bkOrderId = null; S.cap.checked = false; S.cap.bkStep = S.cap.bkVideoId ? 3 : 1; S.modal = null; go('client', 'capsules'); },
   /* Confier ma vidéo à un monteur */
   'mt-open': () => { S.mbOpen = false; mtStart(); },
