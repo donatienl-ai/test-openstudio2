@@ -46,15 +46,16 @@ services:
         value: "3577"
       - key: OPUSCLIP_CREDITS_PER_MINUTE
         value: "1"
-      # Stockage compatible S3. Tests : Backblaze B2, bucket privé en Europe (eu-central-003, Amsterdam).
-      # Pour passer sur Cloudflare R2 : bucket R2, endpoint https://<ID_COMPTE>.r2.cloudflarestorage.com,
-      # région « auto », et les clés R2 dans STORAGE_ACCESS_KEY / STORAGE_SECRET_KEY.
+      # Stockage compatible S3, réglé dans Render (Environment) : Cloudflare R2 (téléchargements gratuits).
+      # R2 : STORAGE_ENDPOINT = https://<ID_COMPTE>.eu.r2.cloudflarestorage.com (bucket en juridiction UE ;
+      # sans « .eu » pour un bucket hors UE), STORAGE_REGION = auto, clés R2 dans STORAGE_ACCESS_KEY / STORAGE_SECRET_KEY.
+      # (Avant : Backblaze B2, https://s3.eu-central-003.backblazeb2.com, région eu-central-003.)
       - key: STORAGE_BUCKET
-        value: openstudio-tests-om
+        sync: false
       - key: STORAGE_ENDPOINT
-        value: https://s3.eu-central-003.backblazeb2.com
+        sync: false
       - key: STORAGE_REGION
-        value: eu-central-003
+        sync: false
       - key: STORAGE_ACCESS_KEY
         sync: false
       - key: STORAGE_SECRET_KEY

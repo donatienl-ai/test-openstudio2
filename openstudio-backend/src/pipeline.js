@@ -170,7 +170,11 @@ async function prepareBranding(order, tmp, { requireClientLogo }) {
     logo: clientLogo ? await fetchFile(clientLogo, 'logo-client') : null,
   };
   // Habillage modèle : logo du média (coin, toute la vidéo) et phrase d'appel de fin
-  const media = set.media.key ? await fetchFile(set.media.key, 'logo-media') : null;
+  // Logo du média introuvable (ex. après un changement de stockage) : la vidéo sort sans, plutôt que d'échouer
+  const media = set.media.key ? await fetchFile(set.media.key, 'logo-media').catch((e) => {
+    console.warn(`[order ${shortId(order.id)}] logo du média illisible (${set.media.key}) : ${e.message} — vidéo livrée sans`);
+    return null;
+  }) : null;
   let broadcastDate = client ? client.broadcast_date : null;
   if (client && order.options.videoId) {
     const v = await clients.getVideo(client.id, order.options.videoId).catch(() => null);
