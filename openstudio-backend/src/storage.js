@@ -150,7 +150,9 @@ async function ensureCors(origins) {
     storageStatus.cors = 'ok (règle créée)'; storageStatus.corsError = null;
   } catch (e) {
     storageStatus.cors = 'échec';
-    storageStatus.corsError = `${e.name || 'Erreur'}: ${String(e.message || '').slice(0, 200)}`;
+    // R2 : une clé « Object Read & Write » ne peut pas régler le CORS du bucket ; il se pose alors à la main
+    // (Cloudflare → R2 → bucket → Settings → CORS policy), ou avec une clé « Admin Read & Write ».
+    storageStatus.corsError = `${e.name || 'Erreur'}: ${String(e.message || '').slice(0, 200)}${/r2\.cloudflarestorage/.test(String(config.storage.endpoint || '')) ? ' (R2 : poser la règle CORS dans Cloudflare → R2 → bucket → Settings)' : ''}`;
   }
   return storageStatus;
 }

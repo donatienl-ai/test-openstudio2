@@ -34,7 +34,14 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get('/health', (req, res) => res.json({ ok: true, env: config.appEnv, translation: config.translation.deeplKey ? `deepl${/:fx$/.test(config.translation.deeplKey) ? ' (free)' : ''}` : config.translation.mock ? 'simulation' : 'off', invoices: config.invoicing.provider + (config.invoicing.pennylaneMock ? ' (simulation)' : ''), dryRun: config.opus.dryRun, social: Boolean(config.social.apiKey), payment: config.stripe.mock ? 'simulation' : 'stripe', captionsAi: Boolean(config.anthropic.apiKey), liveTestClients: config.opus.liveClients.length, storageCors: storage.storageStatus.cors, storageCorsError: storage.storageStatus.corsError }));
+/** Fournisseur de stockage, d'après l'adresse configurée (affiché dans /health). */
+function storageProvider() {
+  const e = String(config.storage.endpoint || '');
+  if (/r2\.cloudflarestorage\.com/.test(e)) return 'cloudflare r2';
+  if (/backblazeb2\.com/.test(e)) return 'backblaze b2';
+  return e ? 'compatible s3' : 'aws s3';
+}
+app.get('/health', (req, res) => res.json({ ok: true, env: config.appEnv, translation: config.translation.deeplKey ? `deepl${/:fx$/.test(config.translation.deeplKey) ? ' (free)' : ''}` : config.translation.mock ? 'simulation' : 'off', invoices: config.invoicing.provider + (config.invoicing.pennylaneMock ? ' (simulation)' : ''), dryRun: config.opus.dryRun, social: Boolean(config.social.apiKey), payment: config.stripe.mock ? 'simulation' : 'stripe', captionsAi: Boolean(config.anthropic.apiKey), liveTestClients: config.opus.liveClients.length, storage: storageProvider(), storageCors: storage.storageStatus.cors, storageCorsError: storage.storageStatus.corsError }));
 // Identification de l'équipe (session du back-office) avant toutes les routes
 app.use('/api', adminSession.attach);
 app.use('/api', adminRoutes);
