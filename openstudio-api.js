@@ -112,7 +112,16 @@
    * @param {object} [client] { name, email, company }
    * @param {{simulatePayment?: boolean}} [opts]
    */
-  async function submitOrder(type, options, client, opts = {}) {
+  // Double clic : une même création déjà en cours d'envoi renvoie la même promesse (une seule commande)
+  const inFlight = new Map();
+  function submitOrder(type, options, client, opts = {}) {
+    const k = JSON.stringify([type, options, opts.simulatePayment !== false]);
+    if (inFlight.has(k)) return inFlight.get(k);
+    const p = submitOrderOnce(type, options, client, opts).finally(() => setTimeout(() => inFlight.delete(k), 3000));
+    inFlight.set(k, p);
+    return p;
+  }
+  async function submitOrderOnce(type, options, client, opts = {}) {
     const created = await call('POST', '/api/orders', { body: { type, options, client } });
     const id = created.order.id;
     const token = created.accessToken;

@@ -317,6 +317,9 @@ router.post('/orders', json, wrap(async (req, res) => {
   const client = await clients.fromRequest(req);
   // Les capsules partent des vidéos du package : l'espace client est obligatoire
   if (type === 'capsules' && !client) return res.status(401).json({ error: 'Espace client requis pour commander des capsules' });
+  // Double clic sur « Lancer » : la même création, envoyée deux fois de suite, ne fait qu'une commande
+  const dup = await orders.findRecentDuplicate({ type, options: options || {}, clientId: client?.id });
+  if (dup) return res.status(200).json({ order: publicOrder(dup), accessToken: dup.access_token, duplicate: true });
   const order = await orders.create({ type, options: options || {}, client: contact || {}, clientId: client?.id });
   res.status(201).json({ order: publicOrder(order), accessToken: order.access_token });
 }));

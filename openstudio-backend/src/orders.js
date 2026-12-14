@@ -26,6 +26,20 @@ async function create({ type, options, client, clientId }) {
   return rows[0];
 }
 
+/**
+ * Double clic : même client, même création (type et options identiques) il y a moins de `seconds` secondes,
+ * pas en erreur. Renvoie cette commande au lieu d'en créer une seconde (et de débiter deux fois).
+ */
+async function findRecentDuplicate({ type, options, clientId }, seconds = 60) {
+  if (!clientId) return null;
+  const { rows } = await db.query(
+    `SELECT * FROM orders WHERE client_id = $1 AND type = $2 AND options = $3::jsonb AND status <> 'error'
+       AND created_at > now() - make_interval(secs => $4) ORDER BY created_at DESC LIMIT 1`,
+    [clientId, type, JSON.stringify(options || {}), seconds]
+  );
+  return rows[0] || null;
+}
+
 async function get(id) {
   if (!/^[0-9a-f-]{36}$/i.test(String(id))) return null;
   const { rows } = await db.query('SELECT * FROM orders WHERE id = $1', [id]);
@@ -290,6 +304,7 @@ async function recordCredits(orderId, credits, note) {
 }
 
 module.exports = {
+  findRecentDuplicate,
   errorEmail,
   recoverInterruptedFinalizations,
   VIDEO_TYPES,

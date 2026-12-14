@@ -92,6 +92,26 @@ async function recordTechnical(kind, paymentId, error, { fail = false } = {}) {
     [paymentId, message]
   ).catch((e) => console.error('[paiements]', e.message));
   await record(kind, paymentId, 'erreur_technique', { origin: 'openmedias', message });
+  notifyTeam(kind, paymentId, message).catch((e) => console.error(`[paiements] alerte non envoyée : ${e.message}`));
+}
+
+/** Alerte à l'équipe (back-office → Alertes → « Paiement en erreur technique »), une fois par paiement et par heure. */
+const alerted = new Map();
+async function notifyTeam(kind, paymentId, message) {
+  const k = `${kind}:${paymentId}`;
+  if (Date.now() - (alerted.get(k) || 0) < 3600_000) return;
+  alerted.set(k, Date.now());
+  const to = await require('../admin/alerts').recipients('paiements');
+  if (!to.length) return;
+  const what = kind === 'recharge' ? 'Recharge de crédits' : 'Montage sur mesure';
+  const config = require('../config');
+  await require('../mailer').send({
+    to: to.map((email) => ({ email })),
+    subject: `Paiement en erreur technique : ${what}`,
+    text: [`${what} (paiement ${String(paymentId).slice(0, 8)}) : erreur côté OpenStudio, pas côté banque du client.`, '', message, '',
+      'À vérifier dans le back-office (Paiements) et dans les logs Render.', ...(config.admin.origin ? ['', config.admin.origin] : []), '', 'OpenStudio'].join('\n'),
+    customId: `alerte-paiement-${paymentId}`,
+  });
 }
 
 /** Passe un paiement non réglé en « Abandonné » (idempotent). */
