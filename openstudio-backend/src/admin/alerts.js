@@ -14,6 +14,7 @@ const env = (name) => String(process.env[name] || '').split(',').map((s) => s.tr
 const TYPES = {
   diffusions: { label: 'Diffusions incomplètes', description: 'Vidéo ou e-mail du client manquant : récapitulatif à J-2 (vendredi si week-end) et le jour de la diffusion, à partir de 8 h, jamais le week-end.', fallback: () => env('TEAM_ALERT_EMAIL') },
   compta: { label: 'Montage payé (compta)', description: 'À chaque montage sur mesure payé : prestation, montants HT et TTC, client, facture.', fallback: () => (env('ACCOUNTING_EMAIL').length ? env('ACCOUNTING_EMAIL') : env('TEAM_ALERT_EMAIL')) },
+  paiements: { label: 'Paiement en erreur technique', description: 'Quand un paiement (recharge de crédits, montage) échoue à cause d’OpenStudio et non de la banque du client : page de paiement impossible à ouvrir, paiement reçu mais non enregistré.', fallback: () => env('TEAM_ALERT_EMAIL') },
   erreurs: { label: 'Commande en erreur', description: 'Quand une création automatique (capsules, teaser, sous-titres) échoue : le client a été remboursé, la commande est à relancer.', fallback: () => env('TEAM_ALERT_EMAIL') },
 };
 
