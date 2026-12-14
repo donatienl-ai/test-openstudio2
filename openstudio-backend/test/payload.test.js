@@ -44,15 +44,11 @@ test('capsules : un seul brandTemplateId (celui de la config) et aucune option a
     const p = buildProjectPayload({ id: ID, type: 'capsules', options }, 'u', real, hook);
     const keys = keysOf(p);
     assert.deepEqual(keys.filter((k) => /brandTemplateId$/i.test(k)), ['brandTemplateId']);
-    assert.equal(p.brandTemplateId, real.capsules.brandTemplateId);
+    assert.equal(p.brandTemplateId, real.capsules.captions.brandTemplateIdWithout || real.capsules.brandTemplateId);
     assert.doesNotMatch(p.brandTemplateId, /^preset-/, 'pas de preset OpusClip');
-    // Seuls garde-fous autorisés : sous-titres activés, sans surlignage, sans emoji, sans majuscules
-    const GUARDS = ['renderPref.enableCaption', 'renderPref.enableHighlight', 'renderPref.enableEmoji', 'renderPref.enableUppercase'];
-    assert.deepEqual(keys.filter((k) => k !== 'brandTemplateId' && !GUARDS.includes(k) && TEXT_OPTIONS.test(k.split('.').pop())), []);
-    assert.equal(p.renderPref.enableCaption, true);
-    assert.equal(p.renderPref.enableHighlight, false);
-    assert.equal(p.renderPref.enableEmoji, false);
-    assert.equal(p.renderPref.enableUppercase, false);
+    // OpusClip ne pose jamais de sous-titres : notre serveur s'en charge (une seule couche)
+    assert.deepEqual(keys.filter((k) => k !== 'brandTemplateId' && k !== 'renderPref.enableCaption' && TEXT_OPTIONS.test(k.split('.').pop())), []);
+    assert.equal(p.renderPref.enableCaption, false);
     assert.equal(p.renderPref.quickstartConfig, undefined);
   }
 });
@@ -71,8 +67,10 @@ test('capsules / teaser : sous-titres en option (cochés par défaut)', () => {
       assert.equal(p.renderPref.enableHighlight, undefined);
       assert.equal(p.brandTemplateId, real.capsules.captions.brandTemplateIdWithout || real.capsules.brandTemplateId);
     }
+    // Cochés : l'option est gardée (sous-titres posés par notre serveur), mais OpusClip n'en pose toujours pas
     const on = normalizeOptions('capsules', { videoId: 'v1', kind, duration: '30 s', format: '9:16', captions: true }, real, { video });
-    assert.equal(buildProjectPayload({ id: ID, type: 'capsules', options: on }, 'u', real, hook).renderPref.enableCaption, true);
+    assert.equal(on.captions, true);
+    assert.equal(buildProjectPayload({ id: ID, type: 'capsules', options: on }, 'u', real, hook).renderPref.enableCaption, false);
   }
 });
 

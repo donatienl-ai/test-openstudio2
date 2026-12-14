@@ -175,15 +175,14 @@ function buildProjectPayload(order, videoRef, mapping, webhookUrl) {
     const programme = mapping.programmes[o.programmeId];
     const lang = programme.sourceLang || 'auto';
     const cap = mapping.capsules.captions || {};
-    const withCaptions = o.captions !== false;
-    // Avec sous-titres : texte simple (garde-fous) ; sans : aucun sous-titre incrusté par OpusClip
-    const captionPref = withCaptions ? { enableCaption: true, ...(cap.plain || {}) } : { enableCaption: false };
+    // OpusClip ne pose jamais de sous-titres : notre serveur les ajoute ensuite, seulement si le client les veut
+    const captionPref = { enableCaption: false };
     return {
       videoUrl: videoRef,
       uploadedVideoAttr: {
         title: `${programme.title}${o.videoTitle ? ` — ${o.videoTitle}` : ''} — commande ${shortId(order.id)}`,
       },
-      brandTemplateId: (!withCaptions && cap.brandTemplateIdWithout) || mapping.capsules.brandTemplateId,
+      brandTemplateId: cap.brandTemplateIdWithout || mapping.capsules.brandTemplateId,
       curationPref: {
         model: mapping.capsules.model,
         clipDurations: mapping.capsules.durations[o.duration],

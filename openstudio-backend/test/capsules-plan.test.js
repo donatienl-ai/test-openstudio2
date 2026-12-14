@@ -65,3 +65,33 @@ test('transcription d’une partie d’extrait (capsule tirée de la suite)', ()
   assert.equal(clipTranscript(clip, 30, 30), 'Second sujet.');
   assert.equal(clipTranscript({ text: 'Texte sans horodatage' }, 30, 30), '', 'pas de texte faux pour une seconde partie');
 });
+
+test('sous-titres des capsules : mots placés dans la partie livrée, une ligne courte', () => {
+  const { clipCues } = require('../src/media/clipCaptions');
+  const w = (text, a, b) => ({ text, tr: [a, b] });
+  // Clip monté à partir de deux passages de la vidéo source : 100-110 s puis 200-215 s
+  const clip = {
+    timeRanges: [[100000, 110000], [200000, 215000]],
+    screenplay: { chapters: [{ lines: [{ type: 'verbal', words: [
+      w('Bonjour', 100.5, 101), w('à', 101, 101.2), w('tous.', 101.2, 101.8),
+      w('Hors', 150, 151), // hors des passages du clip : ignoré
+      w('Notre', 201, 201.4), w('usine', 201.4, 202), w('recycle.', 202, 202.6),
+    ] }] }] },
+  };
+  const opts = { maxCharsPerLine: 26, maxCueDurationSec: 3 };
+  const cues = clipCues(clip, opts);
+  assert.deepEqual(cues.map((c) => c.text), ['Bonjour à tous.', 'Notre usine recycle.']);
+  assert.equal(cues[0].start, 500);
+  assert.equal(cues[1].start, 11000, 'deuxième passage : 10 s du premier + 1 s');
+  // Partie livrée de 10 s à 20 s : seul le second passage, recalé à 1 s
+  const part = clipCues(clip, { ...opts, startSec: 10, maxSec: 10 });
+  assert.deepEqual(part.map((c) => [c.text, c.start]), [['Notre usine recycle.', 1000]]);
+  // Coupée à 5 s : rien du second passage
+  assert.deepEqual(clipCues(clip, { ...opts, maxSec: 5 }).map((c) => c.text), ['Bonjour à tous.']);
+  // Sans mots datés dans le clip : transcription du projet
+  const fromProject = clipCues({ timeRanges: [[100000, 110000]] }, { ...opts, transcript: [{ words: [{ word: 'Merci.', start: 102, end: 102.5 }] }] });
+  assert.deepEqual(fromProject.map((c) => [c.text, c.start]), [['Merci.', 2000]]);
+  // Une seule ligne, coupée avant 26 caractères
+  const long = { timeRanges: [[0, 20000]], screenplay: { chapters: [{ lines: [{ words: 'une phrase assez longue pour dépasser largement une seule ligne'.split(' ').map((t, i) => w(t, i * 0.3, i * 0.3 + 0.3)) }] }] } };
+  for (const c of clipCues(long, opts)) assert.ok(c.text.length <= 26 && !c.text.includes('\n'), c.text);
+});

@@ -23,6 +23,7 @@ const { buildProjectPayload, interpretProjectStatus, estimateCredits, shortId, c
 const { isLiveOrder, liveTestGuard } = require('./opusclip/mode');
 const { probeDurationSec, probeVideoSize, renderFinal, buildForceStyle, addBumpers, addHabillage } = require('./media/ffmpeg');
 const { clipTranscript } = require('./social/transcript');
+const { clipCues } = require('./media/clipCaptions');
 const { capsuleTitle } = require('./media/keywords');
 const { mp4DurationSec } = require('./media/mp4duration');
 const subs = require('./media/subtitles');
@@ -337,6 +338,15 @@ async function finalizeCapsules(order, tmp) {
     company: (titleClient && (titleClient.company || titleClient.name)) || null,
   };
   const usedTitles = new Set();
+  // Sous-titres posés par nos soins (OpusClip livre des clips sans sous-titres), seulement si demandés
+  const withCaptions = order.options.captions !== false;
+  const capConf = mapping.capsules.captions || {};
+  const fmtKey = order.options.format;
+  const capStyle = withCaptions ? buildForceStyle({
+    fontName: capConf.style.fontName, primaryColour: capConf.style.primaryColour, outlineColour: capConf.style.outlineColour,
+    fontSize: capConf.style.fontSize[fmtKey] || 9, outline: capConf.style.outline, marginV: capConf.style.marginV[fmtKey] || 24,
+  }) : null;
+  let projectTranscript; // chargée seulement si un clip ne porte pas ses mots datés
   let n = 0;
   for (const { clip, startSec, part } of plan) {
     n += 1;
@@ -346,7 +356,23 @@ async function finalizeCapsules(order, tmp) {
     const input = path.join(tmp, `clip-${n}.mp4`);
     const output = path.join(tmp, `final-${n}.mp4`);
     await downloadUrlToFile(clip.uriForExport, input);
-    await renderFinal({ input, output, logos, widthRatio: mapping.logos.widthRatio, marginRatio: mapping.logos.marginRatio, maxHeightRatio: mapping.logos.maxHeightRatio, maxDurationSec: content, startSec });
+    let subtitles = null;
+    if (withCaptions) {
+      const capOpts = { startSec, maxSec: content, maxCharsPerLine: capConf.maxCharsPerLine[fmtKey] || 30, maxCueDurationSec: capConf.maxCueDurationSec || 3 };
+      let cues = clipCues(clip, capOpts);
+      if (!cues.length) {
+        if (projectTranscript === undefined) projectTranscript = await opus.getTranscript(order.opus_project_id).catch(() => null);
+        if (projectTranscript) cues = clipCues({ timeRanges: clip.timeRanges }, { ...capOpts, transcript: projectTranscript });
+      }
+      if (cues.length) {
+        const srtPath = path.join(tmp, `capsule-${n}.srt`);
+        fs.writeFileSync(srtPath, subs.toSrt(cues), 'utf8');
+        subtitles = { srtPath, forceStyle: capStyle };
+      } else {
+        console.warn(`[order ${shortId(order.id)}] capsule ${n} : aucune parole datée, livrée sans sous-titres`);
+      }
+    }
+    await renderFinal({ input, output, logos, widthRatio: mapping.logos.widthRatio, marginRatio: mapping.logos.marginRatio, maxHeightRatio: mapping.logos.maxHeightRatio, maxDurationSec: content, startSec, subtitles });
     await applyBumpers(output, delivery.kind, brand, tmp, n);
     const finalSec = await probeDurationSec(output).catch(() => null);
 
