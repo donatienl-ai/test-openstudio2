@@ -28,7 +28,7 @@ async function requireClient(req, res) {
 router.get('/social/accounts', wrap(async (req, res) => {
   const client = await requireClient(req, res);
   if (!client) return;
-  if (!config.social.apiKey) return res.json({ enabled: false, platforms: {}, facebookPage: null });
+  if (!config.social.apiKey && !config.social.simulationClients.includes(String(client.id))) return res.json({ enabled: false, platforms: {}, facebookPage: null });
   res.json(await social.accounts(client));
 }));
 

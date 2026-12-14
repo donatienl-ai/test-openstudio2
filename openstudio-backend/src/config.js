@@ -142,6 +142,12 @@ const config = {
     statsMaxAgeHours: 24, // statistiques actualisées à l'ouverture de « Performances » au-delà
     manualRefreshMinutes: 15, // bouton « Actualiser » : une fois par quart d'heure et par client
     statusPollSec: 120, // secours si la notification upload_completed n'arrive pas
+    // Tests : clients dont les réseaux sont SIMULÉS (src/social/simulation.js) : comptes connectés fictifs,
+    // publication menée jusqu'au bout sans rien publier, statistiques fictives. Les légendes restent
+    // rédigées par Claude. Identifiants séparés par des virgules ; vider en production.
+    get simulationClients() {
+      return (process.env.SOCIAL_SIMULATION_CLIENTS || '').split(',').map((s) => s.trim()).filter(Boolean);
+    },
   },
 
   // Légendes générées par Claude (clé côté serveur uniquement)

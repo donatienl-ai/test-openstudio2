@@ -127,6 +127,10 @@ async function main() {
       console.log(`[test] Client « ${c.name} » : lien d'accès géré depuis le back-office (fiche client).`);
     }
   }
+  if (config.social.simulationClients.length) {
+    console.log(`[test] Réseaux sociaux SIMULÉS pour ${config.social.simulationClients.length} client(s) (SOCIAL_SIMULATION_CLIENTS) : rien n'est publié. À vider en production.`);
+    require('./social/simulation').seedDemoVideos().catch((e) => console.error('[social · simulation]', e.message));
+  }
   if (config.clientUploadsEnabled) console.log('[test] Dépôt de vidéos par le client ACTIVÉ (CLIENT_UPLOADS_ENABLED) : à désactiver en production.');
   app.listen(config.port, () => {
     console.log(`OpenStudio back-end sur le port ${config.port} — webhook : ${config.publicBaseUrl}/api/webhooks/opusclip`);
