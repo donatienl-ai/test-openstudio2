@@ -1847,7 +1847,7 @@ const CAP_OPTIONS = {
   styles: [['minimal', 'Blancs']],
   lang: 'fr',
   perPage: 4,
-  poll: { first: 15000, factor: 1.25, max: 60000, limit: 30 * 60000 }
+  poll: { first: 15000, factor: 1.25, max: 60000, limit: 25 * 60000 }
 };
 const capKind = id => CAP_OPTIONS.kinds.find(k => k.id === (id || S.cap.kind)) || CAP_OPTIONS.kinds[0];
 
@@ -2062,7 +2062,7 @@ async function runOpus(v) {
 const OPUS_TIMERS = {};
 function pollOpus(key, delay) {
   clearTimeout(OPUS_TIMERS[key]); const j = jobsAll()[key]; if (!j || j.status !== 'running' || !j.projectId) return;
-  if (Date.now() - j.startedAt > CAP_OPTIONS.poll.limit) { jobSet(key, { status: 'timeout', error: "L'analyse prend plus de temps que prévu (plus de 30 minutes). Vérifiez à nouveau dans quelques minutes." }); opusRefresh(key); return; }
+  if (Date.now() - j.startedAt > CAP_OPTIONS.poll.limit) { jobSet(key, { status: 'timeout', error: "L'analyse prend plus de temps que prévu (plus de 25 minutes). Vérifiez à nouveau dans quelques minutes." }); opusRefresh(key); return; }
   const d0 = delay || CAP_OPTIONS.poll.first;
   OPUS_TIMERS[key] = setTimeout(async () => {
     let next = Math.min(CAP_OPTIONS.poll.max, Math.max(CAP_OPTIONS.poll.first, d0 * CAP_OPTIONS.poll.factor));
@@ -2374,7 +2374,7 @@ function pCommandes() {
 }
 /* Factures : une ligne par commande (création vidéo et prestations), avec les informations de facturation. */
 /* Temps écoulé depuis le lancement (« 12 min », « 1 h 05 »), mis à jour chaque minute sans redessiner la page. */
-const BK_ETA = 'En général 10 à 30 min';
+const BK_ETA = 'En général 10 à 20 min';
 function bkSince(iso) {
   const m = Math.max(1, Math.floor((Date.now() - new Date(iso)) / 60000));
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
