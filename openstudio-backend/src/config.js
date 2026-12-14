@@ -104,6 +104,14 @@ const config = {
     pollIntervalSec: num(process.env.OPUSCLIP_POLL_INTERVAL_SEC, 120),
     timeoutMin: num(process.env.OPUSCLIP_TIMEOUT_MIN, 25), // sans résultat d'OpusClip après ce délai : commande en erreur, crédits rendus
     rateLimitPerMinute: 30,
+    // Envoi de la vidéo source à OpusClip :
+    //  - 'url' (défaut) : OpusClip la télécharge lui-même depuis le stockage, par un lien signé temporaire.
+    //    La vidéo ne transite plus par Render (pas de trafic sortant de l'instance, pas de mémoire occupée).
+    //  - 'upload' : l'ancien chemin, le serveur relit la vidéo et la renvoie à OpusClip.
+    // En mode 'url', si OpusClip refuse le lien, le serveur repasse automatiquement par 'upload'.
+    sourceMode: (process.env.OPUSCLIP_SOURCE || 'url').trim() === 'upload' ? 'upload' : 'url',
+    // Durée de validité du lien donné à OpusClip (OpusClip peut le lire avec un peu de retard)
+    sourceUrlTtlSec: num(process.env.OPUSCLIP_SOURCE_URL_TTL_SEC, 6 * 3600),
   },
 
   storage: {

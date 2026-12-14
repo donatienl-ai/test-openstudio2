@@ -85,12 +85,33 @@ async function submit(order) {
   if (blocked) throw new Error(blocked);
   if (config.opus.dryRun) console.log(`[test réel] commande ${shortId(order.id)} envoyée à OpusClip (client de test) — ${credits} crédits estimés`);
 
-  const uploadId = await opus.uploadVideo(await storage.getStream(key), h.size);
-  const payload = buildProjectPayload(order, uploadId, mapping, webhookUrl());
-  const { projectId } = await opus.createProject(payload);
+  const { payload, projectId } = await sendToOpus(order, key, h.size);
   await orders.saveProjectId(order.id, projectId);
   await orders.recordCredits(order.id, credits, `estimation ${durationSec ? Math.round(durationSec) + ' s' : 'durée inconnue'}`);
   await orders.setProcessing(order.id, projectId, payload, credits);
+}
+
+/**
+ * Crée le projet OpusClip. Par défaut, OpusClip télécharge la vidéo lui-même par un lien signé du stockage
+ * (la vidéo ne passe plus par Render) ; si OpusClip refuse ce lien, on repasse par l'envoi depuis le serveur.
+ * Le lien signé n'est jamais conservé : le payload enregistré porte une adresse masquée.
+ */
+async function sendToOpus(order, key, sizeBytes) {
+  if (config.opus.sourceMode === 'url') {
+    const url = await storage.presignDownload(key, 'source.mp4', 'inline', config.opus.sourceUrlTtlSec);
+    const payload = buildProjectPayload(order, url, mapping, webhookUrl());
+    try {
+      const { projectId } = await opus.createProject(payload);
+      console.log(`[order ${shortId(order.id)}] vidéo transmise à OpusClip par lien direct`);
+      return { payload: { ...payload, videoUrl: `<lien signé : ${key}>` }, projectId };
+    } catch (e) {
+      console.warn(`[order ${shortId(order.id)}] lien direct refusé par OpusClip (${e.message}) : envoi depuis le serveur`);
+    }
+  }
+  const uploadId = await opus.uploadVideo(await storage.getStream(key), sizeBytes);
+  const payload = buildProjectPayload(order, uploadId, mapping, webhookUrl());
+  const { projectId } = await opus.createProject(payload);
+  return { payload, projectId };
 }
 
 // ---------------------------------------------------------------------------

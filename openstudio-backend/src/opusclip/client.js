@@ -5,7 +5,8 @@
  *  - POST /api/upload-links            → { url, uploadId }
  *  - POST <url> (x-goog-resumable)     → header location
  *  - PUT  <location>                   → envoi du fichier
- *  - POST /api/clip-projects           → création du projet (videoUrl = URL publique OU uploadId)
+ *  - POST /api/clip-projects           → création du projet (videoUrl = URL publique OU uploadId) ;
+ *    par défaut, videoUrl = lien signé temporaire du stockage (voir pipeline.sendToOpus)
  *  - GET  /api/clip-projects/{id}      → détails du projet
  *  - GET  /api/exportable-clips        → clips d'un projet
  *  - GET  /api/transcripts            → transcription (mots horodatés) de la vidéo source
