@@ -99,6 +99,11 @@ ALTER TABLE montage_requests ADD COLUMN IF NOT EXISTS payment_failures INTEGER N
 -- Venues des clients dans leur espace (un enregistrement par client et par jour, heure de Paris)
 ALTER TABLE clients ADD COLUMN IF NOT EXISTS first_seen_at TIMESTAMPTZ;
 ALTER TABLE clients ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ;
+-- Conservation des vidéos (src/retention.js) : avertissement avant suppression, date de suppression
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS retention_warned_at TIMESTAMPTZ;
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS files_purged_at TIMESTAMPTZ;
+-- Plus de durée fixe par fichier (ancienne règle : 30 jours après la livraison) : la conservation suit l'activité du client
+UPDATE deliverables SET expires_at = NULL WHERE purged = false AND expires_at IS NOT NULL;
 CREATE TABLE IF NOT EXISTS client_visits (
   client_id  UUID NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
   day        DATE NOT NULL,

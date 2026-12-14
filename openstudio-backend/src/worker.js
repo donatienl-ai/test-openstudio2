@@ -74,19 +74,13 @@ async function housekeeping() {
   await socialDaily();
   // Nettoyage des salts de webhook (> 1 h)
   await db.query("DELETE FROM webhook_salts WHERE received_at < now() - interval '1 hour'");
-  // Purge des fichiers livrés expirés
-  const { rows } = await db.query(
-    'SELECT id, storage_key FROM deliverables WHERE purged = false AND expires_at < now() LIMIT 50'
-  );
-  for (const r of rows) {
-    try {
-      await storage.remove(r.storage_key);
-      await db.query('UPDATE deliverables SET purged = true WHERE id = $1', [r.id]);
-    } catch (e) {
-      console.warn(`[purge] ${r.storage_key} : ${e.message}`);
-    }
+  // Conservation des vidéos (CGV, article 18) : avertissements et suppressions, deux fois par jour au plus
+  if (Date.now() - lastRetentionRun > 12 * 3600_000) {
+    lastRetentionRun = Date.now();
+    await require('./retention').run().catch((e) => console.warn('[conservation]', e.message));
   }
 }
+let lastRetentionRun = 0;
 
 async function loop() {
   if (busy) return;
