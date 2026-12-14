@@ -195,19 +195,19 @@ test('habillage : image d’ouverture et image de fin distinctes', () => {
 test('habillage modèle : ouverture et fin floutées, logo du média, phrase d’appel, fondu au noir', () => {
   const { buildHabillageGraph, ctaAssFile } = require('../src/media/ffmpeg');
   const g = buildHabillageGraph({ width: 1080, height: 1920, durationSec: 30, media: true, ctaAss: '/tmp/a.ass' });
-  assert.equal(g.introSec, 3.6); assert.equal(g.outroSec, 4); assert.equal(g.outroStart, 26);
-  assert.match(g.filter, /\[bi\]fade=t=out:st=3\.300:d=0\.300:alpha=1/);   // flou d'ouverture qui s'efface
-  assert.match(g.filter, /\[bo\]fade=t=in:st=26\.000:d=0\.300:alpha=1/);    // flou de fin
+  assert.equal(g.introSec, 1.5); assert.equal(g.outroSec, 2); assert.equal(g.outroStart, 28);
+  assert.match(g.filter, /\[bi\]fade=t=out:st=1\.200:d=0\.300:alpha=1/);   // flou d'ouverture qui s'efface
+  assert.match(g.filter, /\[bo\]fade=t=in:st=28\.000:d=0\.300:alpha=1/);    // flou de fin
   assert.match(g.filter, /\[l1\]fade=t=in:st=0:d=0\.400:alpha=1/);          // logo client en fondu
   assert.match(g.filter, /\[1:v\]scale=648:648:force_original_aspect_ratio=decrease/);   // ouverture : cadre centré, jamais plein écran
   assert.match(g.filter, /\[2:v\]scale=648:324:force_original_aspect_ratio=decrease/);   // fin : logo dans son propre cadre
-  assert.match(g.filter, /\[v2\]\[l1a\]overlay=x=\(W-w\)\/2:y=H\*0\.47-h\/2:enable='lt\(t,3\.600\)'/);   // ouverture seulement au début
-  assert.match(g.filter, /\[v3\]\[l2a\]overlay=x=\(W-w\)\/2:y=H\*0\.47-h\/2:enable='gte\(t,26\.000\)'/); // fin seulement à la fin
+  assert.match(g.filter, /\[v2\]\[l1a\]overlay=x=\(W-w\)\/2:y=H\*0\.47-h\/2:enable='lt\(t,1\.500\)'/);   // ouverture seulement au début
+  assert.match(g.filter, /\[v3\]\[l2a\]overlay=x=\(W-w\)\/2:y=H\*0\.47-h\/2:enable='gte\(t,28\.000\)'/); // fin seulement à la fin
   assert.match(g.filter, /\[3:v\]scale=/);                                // logo du média : 4e entrée
   assert.match(g.filter, /\[ml\]overlay=x=W-w-43:y=43/);                   // logo du média en haut à droite
   assert.match(g.filter, /subtitles=filename='\/tmp\/a\.ass'/);            // phrase d'appel
   assert.match(g.filter, /fade=t=out:st=29\.500:d=0\.500,format=yuv420p\[vout\]/); // fondu au noir
-  assert.match(g.filter, /afade=t=out:st=26\.000:d=4\.000/);
+  assert.match(g.filter, /afade=t=out:st=28\.000:d=2\.000/);
   // Vidéo très courte : ouverture et fin raccourcies
   const s = buildHabillageGraph({ width: 1080, height: 1920, durationSec: 8 });
   assert.ok(s.introSec + s.outroSec <= 8 * 0.6 + 0.01);

@@ -185,8 +185,8 @@ module.exports = {
   habillage: {
     enabled: true,
     kinds: ['capsules', 'teaser'],
-    introSec: 3.6,
-    outroSec: 4,
+    introSec: 1.5, // ouverture floutée avec le visuel ou le logo du client
+    outroSec: 2, // fin floutée avec le logo et la phrase d'appel
     blackSec: 0.5,
   },
   bumpers: {

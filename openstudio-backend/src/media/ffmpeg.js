@@ -308,7 +308,7 @@ async function addBumpers({ input, output, introLogo, outroLogo, introSec = 2, o
  * L'habillage se superpose à la vidéo : la durée reste celle de l'extrait.
  * Entrées : 0 = vidéo, 1 = image d'ouverture, 2 = image de fin, 3 = logo du média (facultatif) ; images bouclées.
  */
-function buildHabillageGraph({ width, height, durationSec, introSec = 3.6, outroSec = 4, transSec = 0.3, logoFadeSec = 0.4, blackSec = 0.5,
+function buildHabillageGraph({ width, height, durationSec, introSec = 1.5, outroSec = 2, transSec = 0.3, logoFadeSec = 0.4, blackSec = 0.5,
   introWidthRatio = 0.6, introHeightRatio = 0.6, outroWidthRatio = 0.6, outroHeightRatio = 0.3, clientCenterY = 0.47,
   media = false, mediaWidthRatio = 0.16, mediaHeightRatio = 0.1, mediaMarginRatio = 0.04, ctaAss = null, audio = true }) {
   const W = width - (width % 2);
