@@ -102,7 +102,7 @@ const config = {
     creditBudget: num(process.env.OPUSCLIP_CREDIT_BUDGET, 0),
     creditsPerMinute: num(process.env.OPUSCLIP_CREDITS_PER_MINUTE, 1),
     pollIntervalSec: num(process.env.OPUSCLIP_POLL_INTERVAL_SEC, 120),
-    timeoutMin: num(process.env.OPUSCLIP_TIMEOUT_MIN, 240),
+    timeoutMin: num(process.env.OPUSCLIP_TIMEOUT_MIN, 25), // sans résultat d'OpusClip après ce délai : commande en erreur, crédits rendus
     rateLimitPerMinute: 30,
   },
 
