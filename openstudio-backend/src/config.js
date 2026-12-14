@@ -121,7 +121,7 @@ const config = {
     accessKeyId: (process.env.STORAGE_ACCESS_KEY || '').trim() || '',
     secretAccessKey: (process.env.STORAGE_SECRET_KEY || '').trim() || '',
     urlTtlSec: num(process.env.DOWNLOAD_URL_TTL_SEC, 900),
-    retentionDays: num(process.env.FILE_RETENTION_DAYS, 30),
+    // (l'ancienne durée fixe par fichier, FILE_RETENTION_DAYS, n'est plus utilisée : voir `retention` ci-dessous)
   },
 
   // Tests uniquement : le client peut déposer lui-même une vidéo dans son espace (en production : l'équipe).
@@ -168,6 +168,14 @@ const config = {
       return this.pennylaneKey || this.pennylaneMock ? 'pennylane' : 'stripe';
     },
   },
+  // Conservation des vidéos (CGV, article 18, src/retention.js) : suppression après `inactivityDays` jours
+  // sans connexion du client, avec un e-mail d'avertissement `warnDaysBefore` jours avant.
+  retention: {
+    enabled: bool(process.env.FILE_RETENTION_ENABLED, true),
+    inactivityDays: num(process.env.FILE_INACTIVITY_DAYS, 365),
+    warnDaysBefore: num(process.env.FILE_WARN_DAYS_BEFORE, 30),
+  },
+
   // Conditions générales de vente : version acceptée par le client avant chaque paiement (à changer à chaque mise à jour de cgv.html)
   cgv: {
     version: (process.env.CGV_VERSION || '1.0').trim(),

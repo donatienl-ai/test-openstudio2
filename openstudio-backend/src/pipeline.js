@@ -224,7 +224,8 @@ async function finalize(order) {
   }
 }
 
-const expiry = () => new Date(Date.now() + config.storage.retentionDays * 86400_000);
+// Plus de date d'expiration par fichier : la conservation suit l'activité du client (src/retention.js)
+const expiry = () => null;
 
 /**
  * Répartit les extraits OpusClip (déjà classés) selon la durée cible :
