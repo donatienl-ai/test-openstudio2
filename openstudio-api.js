@@ -156,6 +156,15 @@
     try { localStorage.removeItem(CLIENT_KEY); } catch { /* ignoré */ }
     const d = await call('POST', '/api/client/login', { body: { code } });
     try { localStorage.setItem(CLIENT_KEY, JSON.stringify({ id: d.client.id, token: d.token })); } catch { /* ignoré */ }
+    // Un ancien lien d'accès (?client=…&clientToken=…) resté dans l'adresse passerait avant la session ouverte
+    // avec le code : on le retire de l'adresse, sans recharger la page.
+    try {
+      const u = new URL(location.href);
+      if (u.searchParams.has('client') || u.searchParams.has('clientToken')) {
+        u.searchParams.delete('client'); u.searchParams.delete('clientToken');
+        history.replaceState(history.state, '', u.pathname + (u.search ? u.search : '') + u.hash);
+      }
+    } catch { /* ignoré */ }
     return d.client;
   };
   /** Informations de facturation (Factures → Modifier). */
