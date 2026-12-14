@@ -9,7 +9,9 @@ const config = require('../config');
 const db = require('../db');
 const mapping = require('../opusclip.config');
 const storage = require('../storage');
-const up = require('./uploadpost');
+const simulation = require('./simulation');
+// Upload-Post réel, ou simulé pour les clients de SOCIAL_SIMULATION_CLIENTS (profils « sim-… »)
+const up = simulation.wrap(require('./uploadpost'));
 const captionsLib = require('./captions');
 
 const PLATFORMS = config.social.platforms;
@@ -39,6 +41,8 @@ function friendly(e, fallback = 'Le service de publication est momentanément in
 // Profil Upload-Post du client (nom du profil = identifiant interne du client)
 // ---------------------------------------------------------------------------
 async function getProfileRow(clientId) {
+  // Client en simulation : profil fictif, jamais enregistré ni envoyé à Upload-Post
+  if (simulation.isSimClient(clientId)) return { client_id: clientId, username: simulation.simUsername(clientId), facebook_page_id: null, facebook_page_name: null };
   const { rows } = await db.query('SELECT * FROM social_profiles WHERE client_id = $1', [clientId]);
   return rows[0] || null;
 }

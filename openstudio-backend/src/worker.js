@@ -53,13 +53,13 @@ async function step() {
 }
 
 async function socialStep() {
-  if (!config.social.apiKey) return;
+  if (!config.social.apiKey && !config.social.simulationClients.length) return;
   // Secours si la notification upload_completed n'est pas arrivée
   await social.pollPending().catch((e) => console.warn('[social] suivi :', e.message));
 }
 
 async function socialDaily() {
-  if (!config.social.apiKey) return;
+  if (!config.social.apiKey && !config.social.simulationClients.length) return;
   // Statistiques des posts publiés : actualisées une fois par jour (quand le service est éveillé ;
   // la page « Performances » actualise aussi à l'ouverture au-delà de 24 h)
   await social.refreshStale({ limit: 10 }).catch((e) => console.warn('[social] statistiques :', e.message));
