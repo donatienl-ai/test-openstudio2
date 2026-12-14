@@ -179,6 +179,19 @@ test('écran d’ouverture : visuel de la même orientation, sinon l’autre, si
   assert.equal(openingFor({ vertical: null, horizontal: null, logo: null }, V), null);
 });
 
+test('habillage : image d’ouverture et image de fin distinctes', () => {
+  const { habillageImages } = require('../src/pipeline');
+  const V = { width: 1080, height: 1920 };
+  // Visuel d'ouverture + logo : le visuel au début, le logo de l'entreprise à la fin
+  assert.deepEqual(habillageImages({ vertical: 'v.png', horizontal: null, logo: 'l.png' }, V, 'om.png'), { intro: 'v.png', outro: 'l.png' });
+  // Visuel seul : fin sur le logo OpenMedias
+  assert.deepEqual(habillageImages({ vertical: 'v.png', horizontal: null, logo: null }, V, 'om.png'), { intro: 'v.png', outro: 'om.png' });
+  // Logo seul : au début et à la fin
+  assert.deepEqual(habillageImages({ vertical: null, horizontal: null, logo: 'l.png' }, V, 'om.png'), { intro: 'l.png', outro: 'l.png' });
+  // Rien : logo OpenMedias (mode test)
+  assert.deepEqual(habillageImages({ vertical: null, horizontal: null, logo: null }, V, 'om.png'), { intro: 'om.png', outro: 'om.png' });
+});
+
 test('habillage modèle : ouverture et fin floutées, logo du média, phrase d’appel, fondu au noir', () => {
   const { buildHabillageGraph, ctaAssFile } = require('../src/media/ffmpeg');
   const g = buildHabillageGraph({ width: 1080, height: 1920, durationSec: 30, media: true, ctaAss: '/tmp/a.ass' });
@@ -186,7 +199,11 @@ test('habillage modèle : ouverture et fin floutées, logo du média, phrase d�
   assert.match(g.filter, /\[bi\]fade=t=out:st=3\.300:d=0\.300:alpha=1/);   // flou d'ouverture qui s'efface
   assert.match(g.filter, /\[bo\]fade=t=in:st=26\.000:d=0\.300:alpha=1/);    // flou de fin
   assert.match(g.filter, /\[l1\]fade=t=in:st=0:d=0\.400:alpha=1/);          // logo client en fondu
-  assert.match(g.filter, /overlay=x=\(W-w\)\/2:y=H\*0\.47-h\/2/);          // logo centré, juste au-dessus du milieu
+  assert.match(g.filter, /\[1:v\]scale=648:648:force_original_aspect_ratio=decrease/);   // ouverture : cadre centré, jamais plein écran
+  assert.match(g.filter, /\[2:v\]scale=648:324:force_original_aspect_ratio=decrease/);   // fin : logo dans son propre cadre
+  assert.match(g.filter, /\[v2\]\[l1a\]overlay=x=\(W-w\)\/2:y=H\*0\.47-h\/2:enable='lt\(t,3\.600\)'/);   // ouverture seulement au début
+  assert.match(g.filter, /\[v3\]\[l2a\]overlay=x=\(W-w\)\/2:y=H\*0\.47-h\/2:enable='gte\(t,26\.000\)'/); // fin seulement à la fin
+  assert.match(g.filter, /\[3:v\]scale=/);                                // logo du média : 4e entrée
   assert.match(g.filter, /\[ml\]overlay=x=W-w-43:y=43/);                   // logo du média en haut à droite
   assert.match(g.filter, /subtitles=filename='\/tmp\/a\.ass'/);            // phrase d'appel
   assert.match(g.filter, /fade=t=out:st=29\.500:d=0\.500,format=yuv420p\[vout\]/); // fondu au noir
