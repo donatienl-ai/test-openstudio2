@@ -169,7 +169,7 @@ function buildFilterGraph({ logos, widthRatio, marginRatio, maxHeightRatio = nul
 }
 
 /** Style ASS pour libass à partir des choix du client. */
-function buildForceStyle({ fontName, fontSize, outline, outlineColour, primaryColour }) {
+function buildForceStyle({ fontName, fontSize, outline, outlineColour, primaryColour, marginV = 24 }) {
   return [
     `FontName=${fontName}`,
     `FontSize=${fontSize}`,
@@ -179,7 +179,7 @@ function buildForceStyle({ fontName, fontSize, outline, outlineColour, primaryCo
     `Outline=${outline}`,
     `Shadow=0`,
     `Alignment=2`,
-    `MarginV=24`,
+    `MarginV=${marginV}`,
   ].join(',');
 }
 

@@ -84,15 +84,27 @@ module.exports = {
 
     // Sous-titres des capsules et du teaser : en option, cochée par défaut (case « Ajouter des sous-titres »
     // à l'étape « Format et durée »).
+    // OpusClip livre TOUJOURS des clips sans sous-titres (renderPref.enableCaption = false) : c'est notre
+    // serveur qui les pose (src/media/clipCaptions.js), en une seule couche, et seulement si le client les
+    // a demandés. Plus de doublon avec les sous-titres du brand template, et l'option est respectée.
     captions: {
       default: true,
-      // Garde-fous envoyés à OpusClip quand les sous-titres sont demandés : texte simple, sans mot
-      // surligné, sans emoji, sans majuscules forcées (en plus du brand template, qui reste la référence
-      // pour la police et la couleur blanche). Champs de renderPref présents dans le schéma de projet OpusClip.
-      plain: { enableHighlight: false, enableEmoji: false, enableUppercase: false },
-      // Facultatif : brand template OpusClip identique au précédent mais SANS sous-titres, utilisé quand le
-      // client décoche la case (en plus de renderPref.enableCaption = false). null = même template.
+      // Facultatif : brand template OpusClip identique à « Chroniques » mais SANS sous-titres, envoyé à la
+      // place de brandTemplateId (en plus de enableCaption = false). null = brandTemplateId.
       brandTemplateIdWithout: null,
+      // Style : DM Sans blanc, contour noir, une ligne, en bas de l'image. Tailles en unités ASS
+      // (hauteur de référence 288 px, mise à l'échelle de la hauteur de la vidéo).
+      style: {
+        fontName: 'DM Sans',
+        primaryColour: '&HFFFFFF',
+        outlineColour: '&H000000',
+        fontSize: { '9:16': 12, '1:1': 14, '16:9': 12 }, // ≈ 80 px en 1080×1920, 52 px en 1080×1080, 45 px en 1920×1080
+        outline: 1.6,
+        marginV: { '9:16': 60, '1:1': 24, '16:9': 20 }, // vertical : au-dessus de la zone des boutons des réseaux
+      },
+      // Une seule ligne, courte, qui suit la parole
+      maxCharsPerLine: { '9:16': 20, '1:1': 30, '16:9': 42 },
+      maxCueDurationSec: 3,
     },
 
     maxClips: 3, // nombre de propositions livrées au client (les mieux classées par OpusClip)
