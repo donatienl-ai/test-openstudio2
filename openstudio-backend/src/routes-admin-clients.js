@@ -538,6 +538,19 @@ function logoUpload(prefix, { fileName, contentType }) {
   return { key, ct };
 }
 
+/**
+ * Vérifie qu'un logo envoyé est bien dans le stockage. Renvoie null si oui, sinon le message à afficher :
+ * la vraie cause quand le stockage refuse la vérification (plafond Backblaze atteint, clé invalide…).
+ */
+async function logoNotReceived(key) {
+  try {
+    return (await storage.head(key)).exists ? null : 'Le logo n’a pas été reçu : recommencez l’envoi.';
+  } catch (e) {
+    console.error(`[logos] vérification impossible (${key}) : ${e.message}`);
+    return `Logo envoyé, mais sa vérification a échoué. ${e.message}`;
+  }
+}
+
 /** Adresse d'envoi direct d'un logo (navigateur → stockage). */
 router.post('/admin/clients/:id/logos/upload', requireTeam, json, wrap(async (req, res) => {
   const c = await clients.get(req.params.id);
@@ -559,7 +572,7 @@ router.post('/admin/clients/:id/logos', requireTeam, json, wrap(async (req, res)
   const sets = []; const params = [c.id]; const detail = { logo: LOGO_NAMES[kind] };
   if (key !== undefined) {
     if (key !== null && !String(key).startsWith(`clients/${c.id}/logos/${kind}/`)) return res.status(400).json({ error: 'Fichier de logo invalide' });
-    if (key && !((await storage.head(key).catch(() => null)) || {}).exists) return res.status(400).json({ error: 'Le logo n’a pas été reçu : recommencez l’envoi.' });
+    if (key) { const notReceived = await logoNotReceived(key); if (notReceived) return res.status(400).json({ error: notReceived }); }
     params.push(key); sets.push(`${cols[0]} = $${params.length}`); detail.action = key ? 'remplacé' : 'retiré';
     if (kind === 'media') {
       // Rattaché à l'émission choisie (sinon celle de la dernière vidéo du client)
@@ -601,7 +614,7 @@ router.post('/admin/programme-logos', requireTeam, json, wrap(async (req, res) =
   const { programmeId: id, key = null } = req.body || {};
   if (!mapping.programmes[id]) return res.status(400).json({ error: 'Émission inconnue' });
   if (key !== null && !String(key).startsWith(`branding/emissions/${id}/`)) return res.status(400).json({ error: 'Fichier de logo invalide' });
-  if (key && !((await storage.head(key).catch(() => null)) || {}).exists) return res.status(400).json({ error: 'Le logo n’a pas été reçu : recommencez l’envoi.' });
+  if (key) { const notReceived = await logoNotReceived(key); if (notReceived) return res.status(400).json({ error: notReceived }); }
   await branding.setProgrammeLogo(id, key, req.adminUser ? req.adminUser.name : null);
   await audit.record(req, 'logo_emission_modifie', { detail: { emission: mapping.programmes[id].title, action: key ? 'remplacé' : 'retiré' } });
   res.json({ ok: true });
@@ -627,7 +640,7 @@ router.post('/admin/branding/openmedias-logo/upload', requireTeam, json, wrap(as
 router.post('/admin/branding/openmedias-logo', requireTeam, json, wrap(async (req, res) => {
   const key = (req.body || {}).key ?? null;
   if (key !== null && !String(key).startsWith('branding/openmedias/')) return res.status(400).json({ error: 'Fichier de logo invalide' });
-  if (key && !((await storage.head(key).catch(() => null)) || {}).exists) return res.status(400).json({ error: 'Le logo n’a pas été reçu : recommencez l’envoi.' });
+  if (key) { const notReceived = await logoNotReceived(key); if (notReceived) return res.status(400).json({ error: notReceived }); }
   await branding.setOpenmediasLogo(key, req.adminUser ? req.adminUser.name : null);
   await audit.record(req, 'logo_openmedias_modifie', { detail: { action: key ? 'remplacé' : 'logo par défaut' } });
   res.json({ ok: true });
