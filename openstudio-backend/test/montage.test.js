@@ -128,3 +128,14 @@ test('prix à définir (media training) : demande enregistrée sans paiement', {
   const row = await montage.getRequest(r.id);
   assert.equal(row.amount_ttc_cents, null);
 });
+
+test('CGV : sans la case cochée, pas de paiement pour une prestation à prix fixe', async () => {
+  await assert.rejects(montage.createRequest(null, form(), { cgvAccepted: false }), /conditions générales de vente/);
+});
+
+test('CGV : la version acceptée et la date sont enregistrées avec la demande', { skip }, async () => {
+  const r = await montage.createRequest(null, form(), { returnOrigin: 'https://site.example', cgvAccepted: true });
+  const row = await montage.getRequest(r.id);
+  assert.equal(row.cgv_version, config.cgv.version);
+  assert.ok(row.cgv_accepted_at);
+});

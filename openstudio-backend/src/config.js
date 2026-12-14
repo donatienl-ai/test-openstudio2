@@ -160,6 +160,11 @@ const config = {
       return this.pennylaneKey || this.pennylaneMock ? 'pennylane' : 'stripe';
     },
   },
+  // Conditions générales de vente : version acceptée par le client avant chaque paiement (à changer à chaque mise à jour de cgv.html)
+  cgv: {
+    version: (process.env.CGV_VERSION || '1.0').trim(),
+  },
+
   // Adresse du back-office, pour les liens dans les e-mails à l'équipe (facultatif)
   adminUrl: (process.env.ADMIN_URL || '').trim().replace(/\/+$/, ''),
 

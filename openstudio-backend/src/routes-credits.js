@@ -46,7 +46,7 @@ router.get('/me/credits', wrap(async (req, res) => {
 router.post('/me/credits/purchases', json, wrap(async (req, res) => {
   const client = await requireClient(req, res);
   if (!client) return;
-  const r = await credits.createPurchase(client, (req.body || {}).packId, { returnOrigin: req.get('origin') });
+  const r = await credits.createPurchase(client, (req.body || {}).packId, { returnOrigin: req.get('origin'), cgvAccepted: (req.body || {}).acceptCgv === true });
   res.status(201).json(r);
 }));
 

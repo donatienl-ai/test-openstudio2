@@ -170,6 +170,11 @@ CREATE TABLE IF NOT EXISTS credit_purchases (
   updated_at            TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS credit_purchases_client ON credit_purchases (client_id, created_at DESC);
+-- Acceptation des CGV avant paiement : version acceptée et date (preuve en cas de litige)
+ALTER TABLE credit_purchases ADD COLUMN IF NOT EXISTS cgv_version TEXT;
+ALTER TABLE credit_purchases ADD COLUMN IF NOT EXISTS cgv_accepted_at TIMESTAMPTZ;
+ALTER TABLE montage_requests ADD COLUMN IF NOT EXISTS cgv_version TEXT;
+ALTER TABLE montage_requests ADD COLUMN IF NOT EXISTS cgv_accepted_at TIMESTAMPTZ;
 -- Logos des vidéos du client : entreprise et média, avec leur position (top-left, top-right, bottom-left, bottom-right)
 ALTER TABLE clients ADD COLUMN IF NOT EXISTS media_logo_key TEXT;
 ALTER TABLE clients ADD COLUMN IF NOT EXISTS logo_position TEXT;

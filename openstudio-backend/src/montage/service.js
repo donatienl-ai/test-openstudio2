@@ -60,8 +60,10 @@ function returnBase(requested) {
  * Crée la demande. Prestation à prix fixe : renvoie l'URL de paiement Stripe (ou de la page simulée).
  * Prix à définir : demande enregistrée, l'équipe recontacte le client.
  */
-async function createRequest(client, body, { returnOrigin } = {}) {
+async function createRequest(client, body, { returnOrigin, cgvAccepted } = {}) {
   const { offer, contact, brief } = validate(body);
+  // Prestation payée en ligne : la route transmet cgvAccepted, la case doit être cochée
+  if (offer.priceHT != null && cgvAccepted === false) throw new MontageError('Cochez la case pour accepter les conditions générales de vente.');
   // Sans e-mail saisi : celui de l'espace client sert au reçu et à la facture
   const billingEmail = contact.email || (client && client.email) || '';
   if (contact.billing) contact.billing.email = billingEmail;
@@ -78,6 +80,7 @@ async function createRequest(client, body, { returnOrigin } = {}) {
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
     [id, client ? client.id : null, offer.id, offer.title, ht, ttc, JSON.stringify(contact), JSON.stringify(brief), ttc == null ? 'to_quote' : 'awaiting_payment', returnBase(returnOrigin)]
   );
+  if (ttc != null && cgvAccepted) await db.query('UPDATE montage_requests SET cgv_version = $2, cgv_accepted_at = now() WHERE id = $1', [id, config.cgv.version]);
   if (ttc == null) {
     console.log(`[montage] nouvelle demande ${id.slice(0, 8)} (${offer.title}, prix à définir) — ${contact.company}`);
     return { id, status: 'to_quote' };
