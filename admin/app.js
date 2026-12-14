@@ -285,7 +285,7 @@
   function habillageCard(d) {
     var L = d.logos;
     var busy = S.logoBusy || '';
-    var b = L.habillage || L.bumpers || { introSec: 3.6, outroSec: 4, kinds: [] };
+    var b = L.habillage || L.bumpers || { introSec: 1.5, outroSec: 2, kinds: [] };
     var dis = busy ? ' disabled' : '';
     function slot(kind, title, use, size, url, orient) {
       return '<div class="hab-col"><h3>' + esc(title) + '</h3><span class="small muted">' + esc(use) + '</span>' +
