@@ -298,16 +298,18 @@ async function addBumpers({ input, output, introLogo, outroLogo, introSec = 2, o
 
 /**
  * Habillage « modèle OpenMedias » (filtergraph, fonction pure, testée) — capsules et teaser :
- *  - ouverture : les premières secondes de la vidéo elle-même, floutées (elles défilent, avec le son), le logo
- *    ou visuel du client apparaît en fondu, puis passage rapide à l'image nette ;
- *  - fin : retour au flou sur les dernières secondes, logo ou visuel du client + phrase d'appel (sous-titre ASS),
- *    son en fondu, puis fondu au noir ;
+ *  - ouverture : les premières secondes de la vidéo elle-même, floutées (elles défilent, avec le son), le visuel
+ *    d'ouverture (ou à défaut le logo de l'entreprise) apparaît en fondu, centré, puis passage rapide à l'image nette ;
+ *  - fin : retour au flou sur les dernières secondes, logo de fin (entreprise, à défaut OpenMedias) + phrase d'appel
+ *    (sous-titre ASS), son en fondu, puis fondu au noir ;
  *  - logo du média en haut à droite pendant toute la vidéo.
+ * Ouverture et fin ont chacune leur image : elles ne se superposent jamais. Les deux sont contenues dans un cadre
+ * centré, proportionnel au petit côté de la vidéo (jamais en plein écran).
  * L'habillage se superpose à la vidéo : la durée reste celle de l'extrait.
- * Entrées : 0 = vidéo, 1 = logo/visuel du client (image bouclée), 2 = logo du média (facultatif, image bouclée).
+ * Entrées : 0 = vidéo, 1 = image d'ouverture, 2 = image de fin, 3 = logo du média (facultatif) ; images bouclées.
  */
 function buildHabillageGraph({ width, height, durationSec, introSec = 3.6, outroSec = 4, transSec = 0.3, logoFadeSec = 0.4, blackSec = 0.5,
-  clientFull = false, clientWidthRatio = 0.6, clientHeightRatio = 0.3, clientCenterY = 0.47,
+  introWidthRatio = 0.6, introHeightRatio = 0.6, outroWidthRatio = 0.6, outroHeightRatio = 0.3, clientCenterY = 0.47,
   media = false, mediaWidthRatio = 0.16, mediaHeightRatio = 0.1, mediaMarginRatio = 0.04, ctaAss = null, audio = true }) {
   const W = width - (width % 2);
   const H = height - (height % 2);
@@ -330,18 +332,19 @@ function buildHabillageGraph({ width, height, durationSec, introSec = 3.6, outro
     `[bo]fade=t=in:st=${f(outStart)}:d=${f(transSec)}:alpha=1[boa]`,
     `[base][bia]overlay=0:0:format=auto[v1]`,
     `[v1][boa]overlay=0:0:format=auto[v2]`,
-    clientFull
-      ? `[1:v]scale=${W}:${H}:force_original_aspect_ratio=decrease,format=rgba,split=2[l1][l2]`
-      : `[1:v]scale=${even(S * clientWidthRatio)}:${even(S * clientHeightRatio)}:force_original_aspect_ratio=decrease,format=rgba,split=2[l1][l2]`,
+    // Image d'ouverture et image de fin : chacune dans son cadre centré (taille raisonnable, proportions gardées)
+    `[1:v]scale=${even(S * introWidthRatio)}:${even(S * introHeightRatio)}:force_original_aspect_ratio=decrease,format=rgba[l1]`,
+    `[2:v]scale=${even(S * outroWidthRatio)}:${even(S * outroHeightRatio)}:force_original_aspect_ratio=decrease,format=rgba[l2]`,
     `[l1]fade=t=in:st=0:d=${f(logoFadeSec)}:alpha=1,fade=t=out:st=${f(I - transSec)}:d=${f(transSec)}:alpha=1[l1a]`,
     `[l2]fade=t=in:st=${f(outStart)}:d=${f(logoFadeSec)}:alpha=1[l2a]`,
   ];
-  const pos = clientFull ? 'x=(W-w)/2:y=(H-h)/2' : `x=(W-w)/2:y=H*${clientCenterY}-h/2`;
-  parts.push(`[v2][l1a]overlay=${pos}:shortest=1:format=auto[v3]`, `[v3][l2a]overlay=${pos}:shortest=1:format=auto[v4]`);
+  const pos = `x=(W-w)/2:y=H*${clientCenterY}-h/2`;
+  // L'image d'ouverture est coupée après l'ouverture, l'image de fin n'apparaît qu'à la fin : aucune superposition
+  parts.push(`[v2][l1a]overlay=${pos}:enable='lt(t,${f(I)})':shortest=1:format=auto[v3]`, `[v3][l2a]overlay=${pos}:enable='gte(t,${f(outStart)})':shortest=1:format=auto[v4]`);
   let cur = 'v4';
   if (media) {
     const m = Math.round(S * mediaMarginRatio);
-    parts.push(`[2:v]scale=${even(S * mediaWidthRatio)}:${even(S * mediaHeightRatio)}:force_original_aspect_ratio=decrease,format=rgba[ml]`,
+    parts.push(`[3:v]scale=${even(S * mediaWidthRatio)}:${even(S * mediaHeightRatio)}:force_original_aspect_ratio=decrease,format=rgba[ml]`,
       `[${cur}][ml]overlay=x=W-w-${m}:y=${m}:shortest=1:format=auto[v5]`);
     cur = 'v5';
   }
@@ -368,18 +371,18 @@ function ctaAssFile({ width, height, text, startSec, endSec, centerY = 0.64, fon
 }
 
 /** Applique l'habillage modèle à une vidéo déjà coupée à sa durée finale (un encodage). */
-async function addHabillage({ input, output, clientImage, clientFull = false, mediaLogo = null, cta = null, opts = {} }) {
+async function addHabillage({ input, output, introImage, outroImage, mediaLogo = null, cta = null, opts = {} }) {
   const [size, D, audio] = await Promise.all([probeVideoSize(input), probeDurationSec(input), hasAudio(input)]);
   if (!size || !D) throw new Error('Vidéo illisible : habillage impossible');
   const W = size.width - (size.width % 2), H = size.height - (size.height % 2);
-  const g0 = buildHabillageGraph({ width: W, height: H, durationSec: D, clientFull, media: Boolean(mediaLogo), audio, ...opts });
+  const g0 = buildHabillageGraph({ width: W, height: H, durationSec: D, media: Boolean(mediaLogo), audio, ...opts });
   let assPath = null;
   if (cta) {
     assPath = `${output}.appel.ass`;
     require('fs').writeFileSync(assPath, ctaAssFile({ width: W, height: H, text: cta, startSec: g0.outroStart + 0.2, endSec: D }), 'utf8');
   }
-  const g = assPath ? buildHabillageGraph({ width: W, height: H, durationSec: D, clientFull, media: Boolean(mediaLogo), audio, ctaAss: assPath, ...opts }) : g0;
-  const args = ['-hide_banner', '-y', '-filter_complex_threads', '1', '-i', input, '-loop', '1', '-i', clientImage];
+  const g = assPath ? buildHabillageGraph({ width: W, height: H, durationSec: D, media: Boolean(mediaLogo), audio, ctaAss: assPath, ...opts }) : g0;
+  const args = ['-hide_banner', '-y', '-filter_complex_threads', '1', '-i', input, '-loop', '1', '-i', introImage, '-loop', '1', '-i', outroImage || introImage];
   if (mediaLogo) args.push('-loop', '1', '-i', mediaLogo);
   args.push('-filter_complex', g.filter, '-map', `[${g.video}]`);
   if (g.audio) args.push('-map', `[${g.audio}]`);

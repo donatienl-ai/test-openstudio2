@@ -253,6 +253,15 @@ function openingFor(opening, size) {
   return opening.logo ? { path: opening.logo, full: false } : null;
 }
 
+/**
+ * Images de l'habillage modèle : l'ouverture prend le visuel d'ouverture (sinon le logo de l'entreprise),
+ * la fin prend le logo de l'entreprise (sinon le logo OpenMedias). Les deux sont des images distinctes.
+ */
+function habillageImages(opening, size, omLogo) {
+  const intro = openingFor(opening, size);
+  return { intro: intro ? intro.path : omLogo, outro: opening.logo || omLogo };
+}
+
 async function openmediasLogo(tmp) {
   const custom = (await branding.get()).openmediasLogoKey;
   if (!custom) return branding.DEFAULT_OM_LOGO;
@@ -288,10 +297,10 @@ async function applyBumpers(file, kind, brand, tmp, n) {
 /** Habillage modèle (ouverture et fin floutées, logo client, logo du média, phrase d'appel), sur place. */
 async function applyHabillage(file, brand, tmp, n) {
   const h = mapping.habillage;
-  const intro = openingFor(brand.opening, await probeVideoSize(file).catch(() => null)) || { path: await openmediasLogo(tmp), full: false };
+  const imgs = habillageImages(brand.opening, await probeVideoSize(file).catch(() => null), await openmediasLogo(tmp));
   const out = path.join(tmp, `habille-${n}.mp4`);
   await addHabillage({
-    input: file, output: out, clientImage: intro.path, clientFull: intro.full, mediaLogo: brand.media || null, cta: brand.cta || null,
+    input: file, output: out, introImage: imgs.intro, outroImage: imgs.outro, mediaLogo: brand.media || null, cta: brand.cta || null,
     opts: { introSec: h.introSec, outroSec: h.outroSec, blackSec: h.blackSec },
   });
   fs.renameSync(out, file);
@@ -468,4 +477,4 @@ async function finalizeSubtitles(order, tmp) {
   });
 }
 
-module.exports = { submit, poll, finalize, sourceKeyFor, pickClipsForDuration, planCapsules, openingFor };
+module.exports = { submit, poll, finalize, sourceKeyFor, pickClipsForDuration, planCapsules, openingFor, habillageImages };
