@@ -143,7 +143,7 @@
   // Crédits : solde, recharges (paiement par carte), factures des recharges
   const credits = {
     get: () => call('GET', '/api/me/credits'),
-    buy: (packId) => call('POST', '/api/me/credits/purchases', { body: { packId } }),
+    buy: (packId, acceptCgv) => call('POST', '/api/me/credits/purchases', { body: { packId, acceptCgv: acceptCgv === true } }),
     purchase: (id) => call('GET', `/api/me/credits/purchases/${encodeURIComponent(id)}`),
     invoice: (id) => call('GET', `/api/me/credits/purchases/${encodeURIComponent(id)}/invoice`),
   };

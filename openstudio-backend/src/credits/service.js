@@ -246,7 +246,9 @@ function returnBase(requested) {
 }
 
 /** Prépare l'achat d'un pack : renvoie l'adresse de la page de paiement Stripe (ou simulée). */
-async function createPurchase(client, packId, { returnOrigin, stripe } = {}) {
+async function createPurchase(client, packId, { returnOrigin, stripe, cgvAccepted } = {}) {
+  // La route transmet cgvAccepted : sans la case cochée, pas de paiement
+  if (cgvAccepted === false) throw new CreditError('Cochez la case pour accepter les conditions générales de vente.');
   const s = await settings.get();
   const pack = s.packs.find((p) => p.id === String(packId || ''));
   if (!pack) throw new CreditError('Choisissez une recharge.');
@@ -263,6 +265,7 @@ async function createPurchase(client, packId, { returnOrigin, stripe } = {}) {
      VALUES ($1,$2,$3,$4,$5,$6,$7,'awaiting_payment',$8)`,
     [id, client.id, pack.id, pack.label, pack.credits, ht, ttc, base]
   );
+  if (cgvAccepted) await db.query('UPDATE credit_purchases SET cgv_version = $2, cgv_accepted_at = now() WHERE id = $1', [id, config.cgv.version]);
   const title = `Recharge OpenStudio — ${pack.label} (${fmt(pack.credits)} crédits)`;
   let session;
   if (config.stripe.mock) {

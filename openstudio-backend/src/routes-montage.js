@@ -32,7 +32,7 @@ router.get('/montage/offers', (req, res) => {
 router.post('/montage/requests', json, wrap(async (req, res) => {
   let client = await clients.fromRequest(req).catch(() => null);
   if (!client) client = await clients.findByEmail(((req.body || {}).contact || {}).email).catch(() => null);
-  const r = await montage.createRequest(client, req.body, { returnOrigin: req.get('origin') });
+  const r = await montage.createRequest(client, req.body, { returnOrigin: req.get('origin'), cgvAccepted: (req.body || {}).acceptCgv === true });
   res.status(201).json({ id: r.id, status: r.status, checkoutUrl: r.checkoutUrl || null });
 }));
 
